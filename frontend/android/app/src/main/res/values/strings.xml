@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">GRIND MODE</string>
-    <string name="title_activity_main">GRIND MODE</string>
+    <string name="app_name">JACKED</string>
+    <string name="title_activity_main">JACKED</string>
     <string name="package_name">ch.duartesantos.opengym</string>
     <string name="custom_url_scheme">ch.duartesantos.opengym</string>
     <string name="rest_countdown_channel_name">Rest countdown</string>
