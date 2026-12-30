@@ -24,7 +24,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
+      - name: Prepare Android SDK 36
+        run: |
+          echo "Android SDK: $ANDROID_HOME"
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
