@@ -44,27 +44,46 @@ test('custom habits check off and their streak persists',async({page})=>{
   await page.reload();await openTool(page,'Habits')
   await expect(page.getByRole('checkbox')).toBeChecked()
 })
-test('body measurement entry and finance repayment persist',async({page})=>{
-  await openTool(page,'Body & Photos')
-  await page.getByRole('spinbutton',{name:'Chest (cm)'}).fill('82')
-  await page.getByRole('spinbutton',{name:'Waist (cm)'}).fill('70')
-  await page.getByRole('button',{name:'Save measurements'}).click()
-  await expect(page.getByText('82',{exact:true}).first()).toBeVisible()
-  await openTool(page,'Finances')
-  await page.getByRole('spinbutton',{name:'Record repayment amount'}).fill('1000')
-  await page.getByRole('button',{name:'Log repayment'}).click()
-  await expect(page.getByText('₹1,99,000')).toBeVisible()
-  await page.reload();await openTool(page,'Finances')
-  await expect(page.getByText('₹1,99,000')).toBeVisible()
+test('removed sections do not appear, archived records remain in device storage',async({page})=>{
+  await page.evaluate(()=>{
+    const key='grind-mode-addons-v1'
+    const data={workouts:[],meals:[],measurements:[{id:'legacy-body',date:'2026-12-30',chest:90}],photos:[],
+      habits:[],expenses:[{id:'legacy-money',date:'2026-12-30',title:'Archived expense',amount:10,kind:'expense'}],
+      goals:[],skills:[],loanStart:200000,loanPaid:0,settings:{stepGoal:8000}}
+    localStorage.setItem(key,JSON.stringify(data))
+    localStorage.setItem('grind-shadow-chat-v1',JSON.stringify([{role:'you',text:'Archived conversation'}]))
+  })
+  await page.reload()
+  const nav=page.getByRole('navigation',{name:'Growth tools'})
+  await expect(nav.getByRole('button',{name:'Body & Photos'})).toHaveCount(0)
+  await expect(nav.getByRole('button',{name:'Finances'})).toHaveCount(0)
+  await expect(nav.getByRole('button',{name:'Shadow AI'})).toHaveCount(0)
+  await openTool(page,'Friend Progress')
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('grind-mode-addons-v1')||'{}'))
+  expect(saved.measurements[0].id).toBe('legacy-body')
+  expect(saved.expenses[0].id).toBe('legacy-money')
+  expect(await page.evaluate(()=>localStorage.getItem('grind-shadow-chat-v1'))).toContain('Archived conversation')
 })
-test('Shadow provides local, grounded replies without external API',async({page})=>{
-  await openTool(page,'Shadow AI')
-  await expect(page.getByRole('heading',{name:'SHADOW AI'})).toBeVisible()
-  await page.getByRole('textbox',{name:'Message Shadow'}).fill('How is my workout progress?')
-  await page.getByRole('button',{name:'Send'}).click()
-  await expect(page.getByText(/You saved 0 detailed workout/)).toBeVisible()
-  await page.reload();await openTool(page,'Shadow AI')
-  await expect(page.getByText(/You saved 0 detailed workout/)).toBeVisible()
+test('Friend Progress offers opt-in sharing, never includes archived finance or private photos',async({page})=>{
+  await openTool(page,'Friend Progress')
+  await expect(page.getByRole('heading',{name:'Friend Progress'})).toBeVisible()
+  await expect(page.getByRole('checkbox',{name:'Share Workouts & gym check-ins'})).toBeChecked()
+  await expect(page.getByRole('checkbox',{name:'Share Habit check-ins'})).toBeChecked()
+  await expect(page.getByRole('checkbox',{name:'Share Latest body weight'})).not.toBeChecked()
+  await page.getByRole('button',{name:'Show preview'}).click()
+  await expect(page.getByLabel('Friend report preview')).toBeVisible()
+  const downloadPromise=page.waitForEvent('download')
+  await page.getByRole('button',{name:'Send read-only report'}).click()
+  const download=await downloadPromise
+  expect(download.suggestedFilename()).toMatch(/^JACKED_Friend_Progress_.*\.html$/)
+  const {readFile}=await import('node:fs/promises')
+  const html=await readFile(await download.path(),'utf8')
+  expect(html).toContain('JACKED')
+  expect(html).toContain('Training this week')
+  expect(html).not.toContain('Latest weight')
+  expect(html).not.toContain('Finances')
+  expect(html).not.toContain('Shadow AI')
+  expect(html).toContain('does not update automatically')
 })
 test('settings can export full JSON backup and restore own settings',async({page})=>{
   await openTool(page,'Settings & Backup')
@@ -78,7 +97,7 @@ test('settings can export full JSON backup and restore own settings',async({page
   await expect(page.getByRole('button',{name:'Enable reminder'})).toBeDisabled()
 })
 test('all growth screens stay within a small phone viewport',async({page})=>{
-  for(const label of ['Workouts','Macros','Body & Photos','Habits','Goals & Skills','Insights','Finances','Shadow AI','Settings & Backup']){
+  for(const label of ['Workouts','Macros','Habits','Goals & Skills','Friend Progress','Insights','Settings & Backup']){
     await openTool(page,label)
     const size=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth}))
     expect(size.scroll).toBeLessThanOrEqual(size.width+2)
