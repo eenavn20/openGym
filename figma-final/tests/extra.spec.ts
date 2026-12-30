@@ -67,7 +67,7 @@ test('removed sections do not appear, archived records remain in device storage'
 test('Friend Progress offers opt-in sharing, never includes archived finance or private photos',async({page})=>{
   await openTool(page,'Friend Progress')
   await page.getByRole('button',{name:'Make a report'}).click()
-  await expect(page.getByRole('heading',{name:'Friend Progress'})).toBeVisible()
+  await expect(page.getByRole('region',{name:'Friend progress sharing'}).getByRole('heading',{name:'Friend Progress'})).toBeVisible()
   await expect(page.getByRole('checkbox',{name:'Share Workouts & gym check-ins'})).toBeChecked()
   await expect(page.getByRole('checkbox',{name:'Share Habit check-ins'})).toBeChecked()
   await expect(page.getByRole('checkbox',{name:'Share Latest body weight'})).not.toBeChecked()
