@@ -1,12 +1,12 @@
+import {openSection} from './navigation'
 import { test,expect } from '@playwright/test'
 
 test.beforeEach(async ({page})=>{await page.goto('/');await page.evaluate(()=>localStorage.clear());await page.reload()})
 
 test('five reference screens are present, Manrope is loaded, no old navigation',async({page})=>{
   await expect(page.getByRole('heading',{name:'Today’s overview'})).toBeVisible();
-  const nav=page.getByRole('navigation',{name:'Fitness tracker'});
   for(const [label,title] of [['Weight','Weight'],['Nutrition','Nutrition'],['Gym','Gym'],['Hydration','Hydration'],['Overview','Today’s overview']] as const){
-    await nav.getByRole('button',{name:label}).click();
+    await openSection(page,label);
     await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();
   }
   const font=await page.locator('body').evaluate(el=>getComputedStyle(el).fontFamily);
@@ -26,31 +26,29 @@ test('check-in makes Ember happy, remains checked in after reload',async({page})
 })
 
 test('weight, meals and water entries persist',async({page})=>{
- const nav=page.getByRole('navigation',{name:'Fitness tracker'});
- await nav.getByRole('button',{name:'Weight'}).click();
+ await openSection(page,'Weight');
  await page.getByRole('button',{name:/log weight/i}).first().click();
  await page.getByRole('dialog').getByLabel('Weight (kg)').fill('42.5');
  await page.getByRole('dialog').getByRole('button',{name:'Log weight'}).click();
  await expect(page.getByText('42.5 kg').first()).toBeVisible();
- await nav.getByRole('button',{name:'Nutrition'}).click();
+ await openSection(page,'Nutrition');
  await page.getByRole('button',{name:/log meal/i}).first().click();
  await page.getByRole('dialog').getByLabel('Meal name').fill('Breakfast');
  await page.getByRole('dialog').getByLabel('Calories (kcal)').fill('550');
  await page.getByRole('dialog').getByRole('button',{name:'Log meal'}).click();
  await expect(page.getByText('Breakfast').first()).toBeVisible();
- await nav.getByRole('button',{name:'Hydration'}).click();
+ await openSection(page,'Hydration');
  await page.getByRole('button',{name:'Log 250 milliliters of water'}).click();
  await expect(page.getByText('0.25',{exact:true}).first()).toBeVisible();
  await page.reload();
  await expect(page.getByText('0.25',{exact:true}).first()).toBeVisible();
- await nav.getByRole('button',{name:'Nutrition'}).click();await expect(page.getByText('Breakfast').first()).toBeVisible();
- await nav.getByRole('button',{name:'Weight'}).click();await expect(page.getByText('42.5 kg').first()).toBeVisible();
+ await openSection(page,'Nutrition');await expect(page.getByText('Breakfast').first()).toBeVisible();
+ await openSection(page,'Weight');await expect(page.getByText('42.5 kg').first()).toBeVisible();
 })
 
 test('mobile layout has no horizontal overflow',async({page})=>{
- const nav=page.getByRole('navigation',{name:'Fitness tracker'});
  for(const label of ['Overview','Weight','Nutrition','Gym','Hydration']){
-   await nav.getByRole('button',{name:label}).click();
+   await openSection(page,label);
    const metrics=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:window.innerWidth}));
    expect(metrics.scroll).toBeLessThanOrEqual(metrics.viewport+2);
  }
