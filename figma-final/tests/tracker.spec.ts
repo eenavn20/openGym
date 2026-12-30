@@ -18,10 +18,10 @@ test('check-in makes Ember happy, remains checked in after reload',async({page})
  await expect(page.getByRole('img',{name:/Ember the corgi/}).first()).toBeVisible();
  const checkIn=page.getByRole('button',{name:/check in today/i}).first();
  await expect(checkIn).toBeEnabled();await checkIn.click();
- await expect(page.getByRole('button',{name:'Checked in'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Checked in',exact:true})).toBeVisible();
  await expect(page.getByRole('img',{name:/Ember the corgi grinning with both paws in the air/}).first()).toBeVisible();
  await page.reload();
- await expect(page.getByRole('button',{name:'Checked in'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Checked in',exact:true})).toBeVisible();
  await expect(page.getByRole('img',{name:/Ember the corgi grinning with both paws in the air/}).first()).toBeVisible();
 })
 
