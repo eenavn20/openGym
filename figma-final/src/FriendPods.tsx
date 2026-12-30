@@ -109,7 +109,8 @@ export function FriendPods({data,entries}:{data:Data;entries:BaseEntry[]}){
   if(!state.active)return
   void client.rpc('jacked_publish_progress',{
     p_pod_id:dashboard.id,p_flags:state.flags,
-    p_payload:buildPodMetrics(data,entries,state.flags)
+    p_payload:buildPodMetrics(data,entries,state.flags),
+    p_scope:{myJoinedAt:ownJoinedAt,peerId:approvedPeer?.userId||null,peerJoinedAt:approvedPeer?.joinedAt||null}
   }).then(({error})=>{if(error)setError('Automatic sync failed: '+error.message)})
  },[client,user?.id,dashboard?.id,dashboard?.myStatus,privacyReady,membershipStamp,data,entries])
 
@@ -173,7 +174,8 @@ export function FriendPods({data,entries}:{data:Data;entries:BaseEntry[]}){
   if(dashboard.myStatus!=='active'||!membershipStamp)throw Error('Wait for the Pod owner to approve your request')
   if(!Object.values(flags).some(Boolean))throw Error('Choose at least one metric to share')
   const {error}=await client.rpc('jacked_publish_progress',{
-   p_pod_id:dashboard.id,p_flags:flags,p_payload:buildPodMetrics(data,entries,flags)
+   p_pod_id:dashboard.id,p_flags:flags,p_payload:buildPodMetrics(data,entries,flags),
+   p_scope:{myJoinedAt:ownJoinedAt,peerId:approvedPeer?.userId||null,peerJoinedAt:approvedPeer?.joinedAt||null}
   })
   if(error)throw error
   saveConsent(user.id,dashboard.id,membershipStamp,{flags,active:true})
