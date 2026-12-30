@@ -34,6 +34,10 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
+      - name: Generate GRIND MODE launcher artwork
+        run: |
+          python3 -m pip install --quiet --user pillow cairosvg
+          python3 scripts/build-grind-icons.py
       - name: Build mobile app and sync Android shell
         working-directory: frontend
         env:
