@@ -83,7 +83,7 @@ export function Shadow({data,entries}:Props){
     if(!response.ok)throw Error('Gemini server returned '+response.status+'. Check your endpoint configuration.')
     const json=await response.json() as {reply?:unknown}
     if(typeof json.reply!=='string'||!json.reply.trim())throw Error('Gemini server returned no valid reply')
-    setChat(p=>[...p,{role:'shadow',text:json.reply!.slice(0,5000) as string}])
+    setChat(p=>[...p,{role:'shadow',text:(json.reply as string).slice(0,5000)}])
    }else setChat(p=>[...p,{role:'shadow',text:localReply(input,data,entries)}])
   }catch(e){setError(e instanceof Error?e.message:String(e))}
   finally{setBusy(false)}
