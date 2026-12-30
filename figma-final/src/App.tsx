@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { HydrationTank, StreakPet } from './TrackerArt'
+import { WellnessOverview, ScaleCard } from './WellnessHub'
 
 const paths = {
   grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -235,6 +236,16 @@ export default function App() {
     setLog(null)
     setNotice(kind === 'gym' ? 'Gym check-in recorded.' : `${trackers.find(t => t.id === kind)!.label} entry saved.`)
   }
+  // Import from a specific user-approved Health Connect record or confirmed BLE weigh-in.
+  function syncWeight(kg: number, source: string, id: string, timestamp: number) {
+    if (!Number.isFinite(kg) || kg < 10 || kg > 250 || !Number.isFinite(timestamp)) return
+    const date = dayKey(new Date(timestamp))
+    setEntries(all => {
+      if (all.some(e => e.id === id)) return all
+      return [...all.filter(e => e.kind !== 'weight' || e.date !== date), { id, kind:'weight', date, value:Math.round(kg*100)/100, name:source }]
+    })
+    setNotice('Weight imported from ' + source)
+  }
   return <div className="min-h-screen lg:grid lg:grid-cols-[218px_minmax(0,1fr)]">
     <aside className="border-b border-card-line bg-elevated lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-r lg:border-b-0">
       <div className="flex items-center gap-2.5 px-5 pt-5 pb-4 lg:px-6 lg:pt-8 lg:pb-12"><span className="grid size-10 shrink-0 place-items-center rounded-[11px] border border-strong bg-[#26141e] text-ink">{logoFailed ? <span aria-hidden="true" className="text-sm font-extrabold">GM</span> : <img alt="" src="/grind-mode.svg" width="29" height="29" onError={() => setLogoFailed(true)} />}</span><span className="text-[19px] leading-none font-extrabold tracking-[-.045em] uppercase">Grind <span className="text-accent-text">Mode</span></span></div>
@@ -254,6 +265,8 @@ export default function App() {
       {page === 'overview' && <>
         <div className="grid gap-4 md:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)]">{gymPanel}{hydrationPanel}</div>
 
+        <WellnessOverview entries={entries} water={water} calories={calories} onWeightSync={syncWeight} />
+
         <section aria-labelledby="snapshot" className="mt-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><h2 id="snapshot" className="text-[21px] font-extrabold tracking-[-.035em]">Daily snapshot</h2><span className={`text-sm font-medium ${muted}`}>Today at a glance</span></div>
           <div className="grid grid-cols-1 gap-3 min-[440px]:grid-cols-2 xl:grid-cols-4 xl:gap-4">
@@ -269,6 +282,7 @@ export default function App() {
       </>}
 
       {(page === 'overview' || page === 'weight') && <div className={`mt-5 ${page === 'weight' ? 'max-w-3xl' : ''}`}><WeightChart entries={weights} /></div>}
+      {page === 'weight' && <div className="mt-5 max-w-3xl"><ScaleCard onWeightSync={syncWeight} /></div>}
       {page === 'gym' && <div className="max-w-3xl">{gymPanel}</div>}
       {page === 'water' && <div className="max-w-lg">{hydrationPanel}</div>}
       {page === 'diet' && <section className={`${panel} max-w-3xl p-6`}>
