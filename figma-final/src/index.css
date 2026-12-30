@@ -82,3 +82,7 @@
     }
   }
 }
+/* Keep tab rows fast on narrow screens, while respecting accessibility. */
+html{overscroll-behavior-y:contain}body{min-width:0;overflow-x:hidden}
+.gm-tools-nav{scrollbar-width:thin;scrollbar-color:#4e2531 transparent;-webkit-overflow-scrolling:touch}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
