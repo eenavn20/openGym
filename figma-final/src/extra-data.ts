@@ -7,12 +7,14 @@ export type Measurements={id:string;date:string;waist?:number;chest?:number;arm?
 export type ProgressPhoto={id:string;date:string;data:string;note?:string}
 export type Habit={id:string;title:string;active:boolean;checkins:string[]}
 export type Expense={id:string;date:string;title:string;amount:number;kind:'expense'|'income'}
+export type SkillSession={id:string;date:string;skill:string;minutes:number;note?:string}
+export type Goal={id:string;title:string;category:string;targetDate?:string;percent:number;completed:boolean}
 export type Data={
  workouts:Workout[];meals:MacroMeal[];measurements:Measurements[];photos:ProgressPhoto[];
- habits:Habit[];expenses:Expense[];loanStart:number;loanPaid:number;
+ habits:Habit[];expenses:Expense[];skills:SkillSession[];goals:Goal[];loanStart:number;loanPaid:number;
  settings:{stepGoal:number;proteinGoal:number;calorieGoal:number;savingsGoal:number;monthlyBudget:number;reminderTime:string;aiEndpoint:string}
 }
-export const blank:Data={workouts:[],meals:[],measurements:[],photos:[],habits:[],expenses:[],
+export const blank:Data={workouts:[],meals:[],measurements:[],photos:[],habits:[],expenses:[],skills:[],goals:[],
  loanStart:200000,loanPaid:0,
  settings:{stepGoal:8000,proteinGoal:120,calorieGoal:3500,savingsGoal:5000,monthlyBudget:20000,reminderTime:'07:00',aiEndpoint:''}}
 export function loadData():Data{
@@ -20,7 +22,7 @@ export function loadData():Data{
   const raw=localStorage.getItem(ADDON_KEY)
   if(!raw)return structuredClone(blank)
   const d=JSON.parse(raw) as Partial<Data>
-  const arrays=['workouts','meals','measurements','photos','habits','expenses'] as const
+  const arrays=['workouts','meals','measurements','photos','habits','expenses','skills','goals'] as const
   const out={...structuredClone(blank),...d,settings:{...blank.settings,...d.settings}}
   for(const key of arrays)if(!Array.isArray(out[key]))(out as unknown as Record<string,unknown>)[key]=[]
   return out
