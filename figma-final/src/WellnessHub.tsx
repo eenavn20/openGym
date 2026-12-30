@@ -235,7 +235,7 @@ export function ScaleCard({onWeightSync}: {onWeightSync:WeightImport}){
       <button className={accent} type="button" disabled={!isNative()} onClick={()=>void scan()}>Scan nearby scales</button>
       <button className={secondary} type="button" disabled={!isNative()} onClick={()=>void cult.disconnect().then(()=>{setState('disconnected');setCandidate(null)})}>Disconnect</button>
     </div>
-    {!isNative()&&<p className="mt-2 text-sm text-secondary">Bluetooth connection requires the installed GRIND MODE Android APK.</p>}
+    {!isNative()&&<p className="mt-2 text-sm text-secondary">Bluetooth connection requires the installed JACKED Android APK.</p>}
     <div className="mt-3 space-y-2">{devices.map(d=><button key={d.id} type="button" onClick={()=>void connect(d.id)} className="flex w-full items-center justify-between gap-3 rounded-lg border border-line bg-elevated p-3 text-left text-sm hover:border-brand-light"><span>{d.name} <small className="block text-secondary">Tap to connect</small></span><span className="text-muted">{d.rssi} dBm</span></button>)}</div>
     {(state==='ready'||live!==null) && <div className="mt-4 rounded-xl border border-brand/40 bg-[#24131e] p-5" aria-label="Live weight reading" aria-live="polite">
       <div className="flex flex-wrap justify-between items-center gap-2">
