@@ -50,7 +50,13 @@ export function FriendPods({data,entries}:{data:Data;entries:BaseEntry[]}){
  const mine=dashboard?.progress?.find(r=>r.userId===user?.id)
  const streak=mine&&theirs?togetherStreak(mine.payload,theirs.payload):null
  const active=dashboard?.myStatus==='active'
- const membershipStamp=dashboard?.members?.find(m=>m.userId===user?.id)?.joinedAt||''
+ // Owner consent must also be tied to the specific approved friend. Replacing a
+ // friend never silently shares the previous friend's data with a new member.
+ const ownJoinedAt=dashboard?.members?.find(m=>m.userId===user?.id)?.joinedAt||''
+ const approvedPeer=dashboard?.members?.find(m=>m.userId!==user?.id&&m.status==='active')
+ const membershipStamp=ownJoinedAt
+  ?ownJoinedAt+'|peer:'+(approvedPeer?approvedPeer.userId+':'+approvedPeer.joinedAt:'none')
+  :''
  const shareDirty=Boolean(me&&Object.keys(emptyFlags).some(k=>me.flags?.[k as keyof PodFlags]!==flags[k as keyof PodFlags]))
 
  useEffect(()=>{
