@@ -13,9 +13,10 @@ export default function Intro(){
   return()=>{clearTimeout(hide);clearTimeout(finish)}
  },[])
  if(!visible)return null
- return <div data-testid="grind-intro" aria-label="GRIND MODE opening animation" className={'gm-intro '+(out?'gm-intro-out':'')} role="presentation">
+ return <div data-testid="grind-intro" aria-label="JACKED opening animation" className={'gm-intro '+(out?'gm-intro-out':'')} role="presentation">
    <div className="gm-intro-emblem"><img alt="" draggable={false} src="./grind-mode.svg" width="82" height="82"/></div>
-   <div className="gm-intro-title">GRIND <span>MODE</span></div>
+   <div className="gm-intro-title">JACKED</div>
    <div className="gm-intro-tagline">DISCIPLINE. PROGRESS. REPEAT.</div>
+   <div className="gm-intro-credit">BY NAVEEN</div>
  </div>
 }
