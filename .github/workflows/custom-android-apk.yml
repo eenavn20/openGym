@@ -6,6 +6,10 @@ on:
       - 'custom/**'
   workflow_dispatch:
 
+concurrency:
+  group: grind-mode-custom-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -40,6 +44,9 @@ jobs:
       - name: Install Chromium for functional and responsive checks
         working-directory: figma-final
         run: npx playwright install --with-deps chromium
+      - name: Verify TypeScript of Figma and integrations
+        working-directory: figma-final
+        run: npx tsc --noEmit
       - name: Test all five Figma screens and Ember check-in
         working-directory: figma-final
         run: npm test
