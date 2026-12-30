@@ -85,6 +85,8 @@ test('two independent phone sessions can pair and read consented progress withou
  try{
   const friend=await second.newPage()
   await friend.goto(page.url())
+  // A second Android installation needs to clear its one-time welcome first.
+  await friend.getByRole('button',{name:'Continue to JACKED'}).click()
   await openFriends(friend)
   await friend.getByRole('textbox',{name:'Offline Pod your name'}).fill('Buddy')
   await friend.getByRole('textbox',{name:'Offline Pod invitation'}).fill(invitationCode)
