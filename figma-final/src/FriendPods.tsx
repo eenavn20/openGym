@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useMemo,useRef,useState,type FormEvent} from 'react'
-import {createClient,type SupabaseClient,type User} from '@supabase/supabase-js'
+import {type SupabaseClient,type User} from '@supabase/supabase-js'
+import {getPodClient} from './pods-client'
 import {type BaseEntry,panel,primary,secondary,field,label} from './ExtraFeatures'
 import {type Data,dayOf} from './extra-data'
 import {
@@ -22,14 +23,12 @@ export function FriendPods({data,entries}:{data:Data;entries:BaseEntry[]}){
  const [config,setConfig]=useState<PodCloudConfig|null>(getCloudConfig)
  const [url,setUrl]=useState(config?.url||'')
  const [key,setKey]=useState(config?.key||'')
- const client=useMemo<SupabaseClient|null>(()=>config?createClient(config.url,config.key,{
-  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'jacked-pods-'+config.url.split('//')[1]},
- }):null,[config])
+ const client=useMemo<SupabaseClient|null>(()=>config?getPodClient(config):null,[config])
  const [user,setUser]=useState<User|null>(null)
  const [email,setEmail]=useState('')
  const [token,setToken]=useState('')
  const [otpSent,setOtpSent]=useState(false)
- const [displayName,setDisplayName]=useState('Naveen')
+ const [displayName,setDisplayName]=useState('')
  const [podName,setPodName]=useState('My Progress Pod')
  const [joinCode,setJoinCode]=useState('')
  const [invite,setInvite]=useState('')
@@ -61,7 +60,7 @@ export function FriendPods({data,entries}:{data:Data;entries:BaseEntry[]}){
   return()=>{mounted=false;sub.subscription.unsubscribe()}
  },[client])
 
- const refresh=useCallback(async()=>{
+ const refresh=useCallback(async(targetId?:string)=>{
   if(!client||!user||lock.current||document.visibilityState==='hidden')return
   lock.current=true;setLoading(true)
   try{
@@ -69,7 +68,7 @@ export function FriendPods({data,entries}:{data:Data;entries:BaseEntry[]}){
    if(listError)throw listError
    const arr=Array.isArray(items)?items as PodListItem[]:[]
    setPods(arr)
-   const id=arr.find(x=>x.id===selected)?.id||arr[0]?.id||''
+   const id=arr.find(x=>x.id===(targetId||selected))?.id||arr[0]?.id||''
    if(id!==selected)setSelected(id)
    if(id){
     const {data:dash,error:dashError}=await client.rpc('jacked_pod_dashboard',{p_pod_id:id})
@@ -144,13 +143,13 @@ export function FriendPods({data,entries}:{data:Data;entries:BaseEntry[]}){
   const {data:id,error}=await client.rpc('jacked_create_pod',{p_name:podName.trim()})
   if(error)throw error
   setSelected(String(id));setInvite('')
-  setStatus('Private Pod created. Generate an invitation code when ready.');await refresh()
+  setStatus('Private Pod created. Generate an invitation code when ready.');await refresh(String(id))
  })}
  const join=(e:FormEvent)=>{e.preventDefault();if(!client)return;void action(async()=>{
   const {data:id,error}=await client.rpc('jacked_join_pod',{p_code:joinCode.replace(/[\s-]/g,'').toUpperCase()})
   if(error)throw error
   setSelected(String(id));setJoinCode('')
-  setStatus('Join request sent. The Pod owner must accept before progress is shared.');await refresh()
+  setStatus('Join request sent. The Pod owner must accept before progress is shared.');await refresh(String(id))
  })}
  const createInvite=()=>{if(!client||!dashboard)return;void action(async()=>{
   const {data:code,error}=await client.rpc('jacked_create_invite',{p_pod_id:dashboard.id})
