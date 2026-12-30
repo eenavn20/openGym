@@ -29,9 +29,13 @@ export function startForegroundPodSync(entries:()=>BaseEntry[]):()=>void{
     // and re-accepted must NOT inherit permissions from a previous membership.
     const {data:dash,error:dashErr}=await client.rpc('jacked_pod_dashboard',{p_pod_id:pod.id})
     if(dashErr||!dash||(dash as PodData).myStatus!=='active')continue
-    const joinedAt=(dash as PodData).members.find(m=>m.userId===user.id)?.joinedAt||''
-    if(!joinedAt)continue
-    const permission=savedConsent(user.id,pod.id,joinedAt)
+    const ownerMembership=(dash as PodData).members.find(m=>m.userId===user.id)?.joinedAt||''
+    const approvedPeer=(dash as PodData).members.find(m=>m.userId!==user.id&&m.status==='active')
+    const consentScope=ownerMembership
+     ?ownerMembership+'|peer:'+(approvedPeer?approvedPeer.userId+':'+approvedPeer.joinedAt:'none')
+     :''
+    if(!consentScope)continue
+    const permission=savedConsent(user.id,pod.id,consentScope)
     if(!permission.active||!Object.values(permission.flags).some(Boolean))continue
     await client.rpc('jacked_publish_progress',{
      p_pod_id:pod.id,
