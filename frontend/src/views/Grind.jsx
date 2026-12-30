@@ -134,12 +134,21 @@ function FigmaCorgi({ mood }) {
 }
 function StreakCard({S,day}) {
   const info=goalData(S,day), streak=dailyStreak(S,day)
-  const worked=(S.workouts||[]).some(w=>w.d===day)||S.gymAttendance?.[day]?.present
-  const mood=info.completed===info.total?'celebrating':worked?'celebrating':streak?'hopeful':'comforting'
-  const caption=mood==='celebrating'?'Ember is cheering you on!':mood==='hopeful'?'Ember is ready to keep your streak going.':'Ember is here for a fresh start.'
-  return <div className="gm-streak-card">
-    <div className="gm-streak-copy"><div className="gm-overline">YOUR COMPANION · EMBER</div><div className="gm-streak-number">{streak}<span>🔥</span></div>
-      <div className="gm-streak-unit">{streak===1?'day streak':'day streak'}</div><p>{caption}</p></div>
+  const checked=S.gymAttendance?.[day]?.present===true
+  const worked=(S.workouts||[]).some(w=>w.d===day)||checked
+  const mood=info.completed===info.total||worked?'celebrating':streak?'hopeful':'comforting'
+  const caption=checked?'Ember is happy! You showed up today.':mood==='celebrating'?'Ember is cheering you on!':mood==='hopeful'?'Ember is ready to keep your streak going.':'Ember is here for a fresh start.'
+  const checkIn=()=>useStore.getState().update(state=>{
+    state.gymAttendance=toggleAttendance(state.gymAttendance,day)
+  })
+  return <div className={'gm-streak-card '+(checked?'gm-ember-checked':'')}>
+    <div className="gm-streak-copy">
+      <div className="gm-overline">GYM STREAK</div>
+      <div className="gm-streak-number">{streak}<span>♨</span></div>
+      <div className="gm-streak-unit">Days in a row</div>
+      <p aria-live="polite">{caption}</p>
+      <button type="button" className="gm-ember-checkin" aria-pressed={checked} onClick={checkIn}>{checked?'✓ Checked in today':'+ Check in today'}</button>
+    </div>
     <FigmaCorgi mood={mood}/>
   </div>
 }
