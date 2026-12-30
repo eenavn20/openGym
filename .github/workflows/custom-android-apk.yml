@@ -34,6 +34,28 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
+      - name: Install exact Figma interface dependencies
+        working-directory: figma-final
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium for functional and responsive checks
+        working-directory: figma-final
+        run: npx playwright install --with-deps chromium
+      - name: Test all five Figma screens and Ember check-in
+        working-directory: figma-final
+        run: npm test
+      - name: Upload browser test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: grind-mode-ui-test-report
+          path: |
+            figma-final/playwright-report
+            figma-final/test-results
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Build exact Figma interface
+        working-directory: figma-final
+        run: npm run build
       - name: Generate GRIND MODE launcher artwork
         run: |
           python3 -m pip install --quiet --user pillow cairosvg
@@ -42,7 +64,13 @@ jobs:
         working-directory: frontend
         env:
           NODE_OPTIONS: --max-old-space-size=6144
-        run: npm run build:mobile
+        run: |
+          npm run build:mobile
+          rm -rf dist
+          cp -a ../figma-final/dist dist
+          npx cap sync android
+          test -f dist/index.html
+          grep -q 'assets/' dist/index.html
       - name: Compile signed debug APK
         working-directory: frontend/android
         run: |
