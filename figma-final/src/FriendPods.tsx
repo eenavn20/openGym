@@ -50,6 +50,7 @@ export function FriendPods({data,entries}:{data:Data;entries:BaseEntry[]}){
  const mine=dashboard?.progress?.find(r=>r.userId===user?.id)
  const streak=mine&&theirs?togetherStreak(mine.payload,theirs.payload):null
  const active=dashboard?.myStatus==='active'
+ const membershipStamp=dashboard?.members?.find(m=>m.userId===user?.id)?.joinedAt||''
  const shareDirty=Boolean(me&&Object.keys(emptyFlags).some(k=>me.flags?.[k as keyof PodFlags]!==flags[k as keyof PodFlags]))
 
  useEffect(()=>{
@@ -89,22 +90,22 @@ export function FriendPods({data,entries}:{data:Data;entries:BaseEntry[]}){
 
  useEffect(()=>{
   if(!user||!dashboard){setPrivacyReady(false);setFlags({...emptyFlags});return}
-  const saved=savedConsent(user.id,dashboard.id)
+  const saved=savedConsent(user.id,dashboard.id,membershipStamp)
   setFlags(saved.flags)
   setPrivacyReady(true)
- },[user?.id,dashboard?.id])
+ },[user?.id,dashboard?.id,membershipStamp])
 
  // Explicit sharing consent is remembered per account/pod. App activity remains offline-first.
  // When a sharing user reopens the Pod after logging, publish the latest selected metrics.
  useEffect(()=>{
-  if(!client||!user||!dashboard||dashboard.myStatus!=='active'||!privacyReady)return
+  if(!client||!user||!dashboard||dashboard.myStatus!=='active'||!privacyReady||!membershipStamp)return
   const state=savedConsent(user.id,dashboard.id)
   if(!state.active)return
   void client.rpc('jacked_publish_progress',{
     p_pod_id:dashboard.id,p_flags:state.flags,
     p_payload:buildPodMetrics(data,entries,state.flags)
   }).then(({error})=>{if(error)setError('Automatic sync failed: '+error.message)})
- },[client,user?.id,dashboard?.id,dashboard?.myStatus,privacyReady,data,entries])
+ },[client,user?.id,dashboard?.id,dashboard?.myStatus,privacyReady,membershipStamp,data,entries])
 
  const action=async(work:()=>Promise<void>)=>{
   if(busy)return
@@ -163,20 +164,20 @@ export function FriendPods({data,entries}:{data:Data;entries:BaseEntry[]}){
   await refresh()
  })}
  const sync=()=>{if(!client||!user||!dashboard)return;void action(async()=>{
-  if(dashboard.myStatus!=='active')throw Error('Wait for the Pod owner to approve your request')
+  if(dashboard.myStatus!=='active'||!membershipStamp)throw Error('Wait for the Pod owner to approve your request')
   if(!Object.values(flags).some(Boolean))throw Error('Choose at least one metric to share')
   const {error}=await client.rpc('jacked_publish_progress',{
    p_pod_id:dashboard.id,p_flags:flags,p_payload:buildPodMetrics(data,entries,flags)
   })
   if(error)throw error
-  saveConsent(user.id,dashboard.id,{flags,active:true})
+  saveConsent(user.id,dashboard.id,membershipStamp,{flags,active:true})
   setStatus('Sharing updated. Only the checked categories are visible to your accepted Pod friend.')
   await refresh()
  })}
  const stop=()=>{if(!client||!user||!dashboard)return;void action(async()=>{
   const {error}=await client.rpc('jacked_withdraw_progress',{p_pod_id:dashboard.id})
   if(error)throw error
-  clearConsent(user.id,dashboard.id);setFlags({...emptyFlags})
+  clearConsent(user.id,dashboard.id,membershipStamp);setFlags({...emptyFlags})
   setStatus('Your shared cloud progress has been deleted. Local records are unchanged.')
   await refresh()
  })}
@@ -186,7 +187,7 @@ export function FriendPods({data,entries}:{data:Data;entries:BaseEntry[]}){
   void action(async()=>{
    const {error}=await client.rpc('jacked_leave_or_close_pod',{p_pod_id:pod.id})
    if(error)throw error
-   clearConsent(user.id,pod.id);setSelected('');setDashboard(null);setInvite('')
+   clearConsent(user.id,pod.id,membershipStamp);setSelected('');setDashboard(null);setInvite('')
    setStatus(isOwner?'Pod closed. Cloud progress and invitations deleted.':'Left Pod. Your cloud progress was deleted.')
    await refresh()
   })
