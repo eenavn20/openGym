@@ -1,7 +1,7 @@
 import {openSection} from './navigation'
 import { test,expect } from '@playwright/test'
 
-test.beforeEach(async ({page})=>{await page.goto('/');await page.evaluate(()=>localStorage.clear();localStorage.setItem('jacked-onboarding-finished-v1','1'));await page.reload()})
+test.beforeEach(async ({page})=>{await page.goto('/');await page.evaluate(()=>{localStorage.clear();localStorage.setItem('jacked-onboarding-finished-v1','1')});await page.reload()})
 
 test('five reference screens are present, Manrope is loaded, no old navigation',async({page})=>{
   await expect(page.getByRole('heading',{name:'Today’s overview'})).toBeVisible();

@@ -3,7 +3,7 @@ import {openSection} from './navigation'
 
 test.beforeEach(async({page})=>{
  await page.goto('/')
- await page.evaluate(()=>localStorage.clear();localStorage.setItem('jacked-onboarding-finished-v1','1'))
+ await page.evaluate(()=>{localStorage.clear();localStorage.setItem('jacked-onboarding-finished-v1','1')})
  await page.reload()
 })
 test('JACKED has five daily shortcuts and a complete accessible slide-out menu',async({page})=>{
