@@ -1,6 +1,6 @@
-import {useMemo,useState} from 'react'
+import {lazy,Suspense,useMemo,useState} from 'react'
 import {Capacitor,registerPlugin} from '@capacitor/core'
-import {FriendPods} from './FriendPods'
+const FriendPods=lazy(()=>import('./FriendPods').then(m=>({default:m.FriendPods})))
 import {type Data,dayOf,number} from './extra-data'
 import {type BaseEntry,panel,primary,secondary} from './ExtraFeatures'
 
@@ -101,7 +101,7 @@ export function FriendProgress({data,entries}:{data:Data;entries:BaseEntry[]}){
   finally{setBusy(false)}
  }
  return <div className="max-w-3xl space-y-5">
-  <FriendPods data={data} entries={entries} />
+  <Suspense fallback={<div role="status" className="rounded-xl border border-card-line bg-card p-5 text-sm text-secondary">Opening private Friend Pods…</div>}><FriendPods data={data} entries={entries}/></Suspense>
   <div className="border-t border-card-line pt-4"><p className="text-xs font-extrabold uppercase tracking-[.12em] text-accent-text">Offline alternative</p><h3 className="mt-1 text-lg font-extrabold">One-time friend report</h3><p className="mt-1 text-sm text-secondary">Still available without accounts: create a single report and send it manually.</p></div>
   <section className={panel} aria-label="Friend progress sharing">
    <div className="flex flex-wrap items-center justify-between gap-3">
