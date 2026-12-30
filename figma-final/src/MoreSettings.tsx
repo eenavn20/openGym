@@ -76,7 +76,7 @@ export function Settings({data,setData}:Props){
    <h2 className="text-xl font-extrabold">Tracking goals</h2>
    <p className="mt-1 text-sm text-secondary">Custom goals for the new tracking tools. Existing Overview calorie and water defaults remain unchanged in this preview.</p>
    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-    {([{key:'stepGoal',title:'Step goal/day',unit:'steps'},{key:'proteinGoal',title:'Protein/day',unit:'g'},{key:'calorieGoal',title:'Calorie goal',unit:'kcal'},{key:'savingsGoal',title:'Monthly savings',unit:'₹'},{key:'monthlyBudget',title:'Monthly expense budget',unit:'₹'}] as const).map(x=><label className={label} key={x.key}>{x.title}<div className="relative"><input className={field} type="number" min="0" max="1000000" step="1" aria-label={x.title} value={data.settings[x.key]} onChange={e=>setNum(x.key,e.target.value)}/><span className="mt-1 block text-xs text-muted">{x.unit}</span></div></label>)}
+    {([{key:'stepGoal',title:'Step goal/day',unit:'steps'},{key:'proteinGoal',title:'Protein/day',unit:'g'},{key:'calorieGoal',title:'Calorie goal',unit:'kcal'},] as const).map(x=><label className={label} key={x.key}>{x.title}<div className="relative"><input className={field} type="number" min="0" max="1000000" step="1" aria-label={x.title} value={data.settings[x.key]} onChange={e=>setNum(x.key,e.target.value)}/><span className="mt-1 block text-xs text-muted">{x.unit}</span></div></label>)}
    </div>
   </section>
   <section className={panel}><h2 className="text-xl font-extrabold">Daily reminders</h2><p className="mt-1 text-sm text-secondary">One lightweight local notification. No background tracking or internet required.</p>
