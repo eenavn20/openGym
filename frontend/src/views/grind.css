@@ -170,3 +170,10 @@ html[data-grind="true"] #app{background:linear-gradient(145deg,rgba(88,7,29,.17)
 @media(max-width:440px){.gm-figma-snap>button{padding:13px;min-height:125px}.gm-figma-snap strong{font-size:20px}.gm-figma-streak .gm-streak-card{min-height:230px}}
 
 .gm-figma-chart{padding:24px;margin-top:10px}.gm-figma-chart h3,.gm-figma-list h3{font-size:17px;font-weight:800;margin:0 0 5px}.gm-figma-chart small{font-size:12px;color:#81808b}.gm-figma-weight-number{font-size:30px;font-weight:800;margin:15px 0}.gm-figma-weight-number small{font-size:13px}.gm-figma-chart svg{display:block;width:100%;height:190px;margin-top:16px}.gm-figma-toggle{display:flex;gap:4px;background:#0e1016;padding:4px;border-radius:9px}.gm-figma-toggle button{border:0;background:none;color:#b5b4c0;padding:8px 12px;border-radius:6px;font-size:12px}.gm-figma-toggle button.active{background:#2b2b34;color:white}.gm-figma-list{padding:20px;margin-top:16px}.gm-figma-entry{display:flex;align-items:center;justify-content:space-between;padding:14px 2px;border-bottom:1px solid #343039;font-size:13px}.gm-figma-entry small{display:block;color:#81808b;font-size:11px;margin-top:4px}.gm-figma-small{background:#20212a;color:#f8f8fb;border:1px solid #343039;border-radius:7px;padding:8px 12px;font-size:12px}
+
+/* Figma streak check-in: button under count, Ember reacts to attendance */
+.gm-streak-card .gm-streak-copy{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start}
+.gm-ember-checkin{display:inline-flex;align-items:center;justify-content:center;background:#cf1437!important;color:#fff!important;border:1px solid #ff4965!important;border-radius:7px!important;padding:10px 14px!important;font:800 12px 'Manrope',sans-serif!important;margin-top:10px;min-height:38px;cursor:pointer;position:relative;z-index:3}
+.gm-ember-checkin[aria-pressed=true]{background:#6d293d!important;border-color:#d15b77!important}
+.gm-ember-checked .gm-corgi{animation:gm-pet-hop 1.4s ease-in-out infinite;transform-origin:50% 90%}
+.gm-figma-streak .gm-streak-copy p{max-width:180px}
