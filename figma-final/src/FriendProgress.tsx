@@ -1,5 +1,6 @@
 import {useMemo,useState} from 'react'
 import {Capacitor,registerPlugin} from '@capacitor/core'
+import {FriendPods} from './FriendPods'
 import {type Data,dayOf,number} from './extra-data'
 import {type BaseEntry,panel,primary,secondary} from './ExtraFeatures'
 
@@ -100,12 +101,14 @@ export function FriendProgress({data,entries}:{data:Data;entries:BaseEntry[]}){
   finally{setBusy(false)}
  }
  return <div className="max-w-3xl space-y-5">
+  <FriendPods data={data} entries={entries} />
+  <div className="border-t border-card-line pt-4"><p className="text-xs font-extrabold uppercase tracking-[.12em] text-accent-text">Offline alternative</p><h3 className="mt-1 text-lg font-extrabold">One-time friend report</h3><p className="mt-1 text-sm text-secondary">Still available without accounts: create a single report and send it manually.</p></div>
   <section className={panel} aria-label="Friend progress sharing">
    <div className="flex flex-wrap items-center justify-between gap-3">
     <div><p className="text-xs font-extrabold uppercase tracking-[.14em] text-accent-text">Accountability circle</p><h2 className="mt-2 text-2xl font-extrabold tracking-tight">Friend Progress</h2></div>
     <span className="rounded-full border border-[#643342] bg-[#311c26] px-3 py-1.5 text-xs font-semibold text-[#ffafc0]">Private by default</span>
    </div>
-   <p className="mt-3 max-w-2xl text-sm leading-6 text-secondary">Let a friend check your progress without giving access to your private app. Choose exactly which stats to share. A report is a one-time snapshot; live friend accounts need a secure cloud service.</p>
+   <p className="mt-3 max-w-2xl text-sm leading-6 text-secondary">Let a friend check your progress without giving access to your private app. Choose exactly which stats to share. You control every shared detail. For accepted, continuously refreshed friend progress, use Friend Pods above with your own configured cloud.</p>
   </section>
   <section className={panel} aria-label="Choose shared stats">
    <h3 className="text-lg font-extrabold">What can your friend see?</h3>
