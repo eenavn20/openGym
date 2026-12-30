@@ -83,17 +83,12 @@ export function Settings({data,setData}:Props){
    <div className="mt-4 flex flex-wrap items-end gap-2"><label className={label}>Reminder time<input aria-label="Reminder time" className={field} type="time" value={data.settings.reminderTime} onChange={e=>set('reminderTime',e.target.value)}/></label><button className={primary} disabled={busy||!isNative()} onClick={()=>void schedule()}>Enable reminder</button><button className={secondary} disabled={!isNative()} onClick={()=>void cancel()}>Disable</button></div>
    {!isNative()&&<p className="mt-2 text-xs text-secondary">Install the Android APK to schedule notifications.</p>}
   </section>
-  <section className={panel}><h2 className="text-xl font-extrabold">Private backup & restore</h2><p className="mt-1 text-sm leading-6 text-secondary">Export your workouts, meals, measurements, compressed progress photos, habits, finances, manual sleep, Shadow chat and original tracker history as one JSON file. Restore it on another device later. The backup is not encrypted: store it privately.</p>
+  <section className={panel}><h2 className="text-xl font-extrabold">Private backup & restore</h2><p className="mt-1 text-sm leading-6 text-secondary">Export your active tracker records and older archived data in one JSON backup. This includes records from the now-hidden Body & Photos, Finances and Shadow sections, so nothing is lost. Restore it on another device later. The backup is not encrypted: store it privately.</p>
    <div className="mt-4 flex flex-wrap items-center gap-2"><button onClick={()=>void backup()} disabled={busy} className={primary}>Export all app data</button><label className={secondary+' cursor-pointer'}>Restore JSON backup<input type="file" accept=".json,application/json" aria-label="Restore JSON backup" className="sr-only" onChange={e=>void restore(e)}/></label></div>
    <p className="mt-3 text-xs text-muted">Automatic cloud sync is not connected yet; it requires an authenticated cloud account. Export and share to your own cloud storage manually for now.</p>
   </section>
-  <section className={panel}><h2 className="text-xl font-extrabold">Shadow AI · Gemini connection</h2><p className="mt-1 text-sm leading-6 text-secondary">Shadow's offline coach works without internet. For real Gemini answers, use your own HTTPS backend proxy configured with a Gemini key on the server. Never enter your secret key into this app.</p>
-   <label className={label+' mt-4'}>Secure Gemini proxy HTTPS URL<input className={field} type="url" inputMode="url" value={data.settings.aiEndpoint} onChange={e=>{const value=e.target.value.slice(0,350);set('aiEndpoint',value)}} placeholder="https://your-worker.example.workers.dev" aria-label="Gemini proxy URL"/></label>
-   <p className="mt-2 text-xs text-muted">Endpoint is used only after you choose Gemini in Shadow and send a message. Enter the separate proxy access code in Shadow each time; it is kept only in memory. Shadow sends the message and a limited workout/nutrition summary.</p>
-   {data.settings.aiEndpoint&&!data.settings.aiEndpoint.startsWith('https://')&&<p className="mt-2 text-sm text-[#ff9fb1]">Only HTTPS endpoints are supported.</p>}
-  </section>
   {status&&<p role="status" className="rounded-lg border border-[#4c8d6a] bg-[#183226] p-3 text-sm text-[#a6f4c8]">{status}</p>}
   {error&&<p role="alert" className="rounded-lg border border-[#8c3449] bg-[#2c151d] p-3 text-sm text-[#ffafc1]">{error}</p>}
-  <p className="text-xs text-muted">Local-first and free to use. Optional Gemini API and any future cloud server can have external usage costs.</p>
+  <p className="text-xs text-muted">Local-first and free to use. Optional future cloud syncing may have external usage costs.</p>
  </div>
 }
