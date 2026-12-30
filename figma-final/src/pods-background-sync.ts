@@ -40,7 +40,8 @@ export function startForegroundPodSync(entries:()=>BaseEntry[]):()=>void{
     await client.rpc('jacked_publish_progress',{
      p_pod_id:pod.id,
      p_flags:permission.flags,
-     p_payload:buildPodMetrics(loadData(),entries(),permission.flags)
+     p_payload:buildPodMetrics(loadData(),entries(),permission.flags),
+     p_scope:{myJoinedAt:ownerMembership,peerId:approvedPeer?.userId||null,peerJoinedAt:approvedPeer?.joinedAt||null}
     })
    }
   }catch{
