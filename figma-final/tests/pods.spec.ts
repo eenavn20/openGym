@@ -17,7 +17,7 @@ async function openFriends(page:any){
 test('Friend Pods is added without hiding legacy offline reports, water, Ember or Creator',async({page})=>{
  await openFriends(page)
  await expect(page.getByRole('heading',{name:'Friend Pods'})).toBeVisible()
- await expect(page.getByRole('heading',{name:'Friend Progress'})).toBeVisible()
+ await expect(page.getByRole('heading',{name:'Friend Progress'}).first()).toBeVisible()
  await expect(page.getByRole('heading',{name:'One-time friend report'})).toBeVisible()
  await expect(page.getByRole('heading',{name:'Connect your private cloud'})).toBeVisible()
  await page.getByRole('navigation',{name:'Fitness tracker'}).getByRole('button',{name:'Hydration'}).click()
