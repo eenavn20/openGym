@@ -1,0 +1,84 @@
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/700.css';
+@import '@fontsource/manrope/800.css';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --color-base: #08090D;
+  --color-elevated: #0E1016;
+  --color-card: #14151D;
+  --color-surface: #20212A;
+  --color-tertiary: #2B2B34;
+  --color-brand: #FF304E;
+  --color-brand-dark: #CF1437;
+  --color-brand-highlight: #FF4B64;
+  --color-brand-light: #FF6980;
+  --color-button-start: #FF425C;
+  --color-button-end: #C90F34;
+  --color-accent-text: #FF6177;
+  --color-ink: #F8F8FB;
+  --color-secondary: #B5B4C0;
+  --color-muted: #81808B;
+  --color-on-accent: #FFFFFF;
+  --color-line: #343039;
+  --color-card-line: #2E2932;
+  --color-strong: #4E2531;
+  --color-streak-start: #66142E;
+  --color-streak-end: #210E21;
+  --color-streak-highlight: #B2103E;
+  --color-water-red: #7B0619;
+  --color-water-blue: #55B8FF;
+  --color-water-deep: #142B5B;
+  --color-water-wave: #FF8DA3;
+  --animate-pet-cheer: pet-cheer .65s cubic-bezier(.22,.8,.4,1) both;
+  --animate-water-slosh: water-slosh .85s ease-out both;
+}
+
+@keyframes pet-cheer {
+  0%, 100% { transform: translateY(0) scale(1); }
+  42% { transform: translateY(-12px) scale(.97, 1.045); }
+  72% { transform: translateY(2px) scale(1.025, .975); }
+}
+
+@keyframes water-slosh {
+  0% { transform: translateX(-32px); }
+  42% { transform: translateX(21px); }
+  72% { transform: translateX(-9px); }
+  100% { transform: translateX(0); }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background: var(--color-base);
+    color: var(--color-ink);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
