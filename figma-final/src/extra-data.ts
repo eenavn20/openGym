@@ -1,4 +1,4 @@
-/** Local-first companion data. Existing GRIND MODE log remains untouched. */
+/** Local-first companion data. Existing JACKED (formerly GRIND MODE) log remains untouched. */
 export const ADDON_KEY='grind-mode-addons-v1'
 export type SetRecord={exercise:string;reps:number;kg:number;rir?:number}
 export type Workout={id:string;date:string;title:string;sets:SetRecord[];minutes?:number}
@@ -54,12 +54,12 @@ export const backupKeys=[
 export function backupData(now=new Date()):string{
  const values:Record<string,string>={}
  for(const key of backupKeys){const value=localStorage.getItem(key);if(value!==null)values[key]=value}
- return JSON.stringify({app:'GRIND MODE',version:1,created:now.toISOString(),values},null,2)
+ return JSON.stringify({app:'JACKED',version:1,created:now.toISOString(),values},null,2)
 }
 export function validateBackup(text:string):Record<string,string>{
  if(text.length>8000000)throw Error('Backup file too large')
  const parsed=JSON.parse(text) as {app?:string;version?:number;values?:Record<string,unknown>}
- if(parsed.app!=='GRIND MODE'||parsed.version!==1||!parsed.values||typeof parsed.values!=='object')throw Error('Not a GRIND MODE backup')
+ if((parsed.app!=='JACKED'&&parsed.app!=='GRIND MODE')||parsed.version!==1||!parsed.values||typeof parsed.values!=='object')throw Error('Not a JACKED backup')
  const valid:Record<string,string>={}
  for(const key of backupKeys)if(Object.hasOwn(parsed.values,key)){
   const value=parsed.values[key];if(typeof value!=='string'||value.length>7000000)throw Error('Invalid backup entry: '+key)
