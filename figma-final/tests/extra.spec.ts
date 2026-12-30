@@ -53,9 +53,9 @@ test('body measurement entry and finance repayment persist',async({page})=>{
   await openTool(page,'Finances')
   await page.getByRole('spinbutton',{name:'Record repayment amount'}).fill('1000')
   await page.getByRole('button',{name:'Log repayment'}).click()
-  await expect(page.getByText('₹199,000')).toBeVisible()
+  await expect(page.getByText('₹1,99,000')).toBeVisible()
   await page.reload();await openTool(page,'Finances')
-  await expect(page.getByText('₹199,000')).toBeVisible()
+  await expect(page.getByText('₹1,99,000')).toBeVisible()
 })
 test('Shadow provides local, grounded replies without external API',async({page})=>{
   await openTool(page,'Shadow AI')
