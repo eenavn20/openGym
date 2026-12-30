@@ -32,7 +32,7 @@ const mountWith = (modules, extra = {}) => {
   }))
   act(() => root.render(<Home />))
 }
-const heads = () => [...host.querySelectorAll('.card-head-title')].map(el => el.textContent)
+const heads = () => [...host.querySelectorAll('.card-head-title, [data-gym-attendance] button[aria-pressed]')].map(el => el.textContent.trim())
 
 describe('Home follows the modules', () => {
   it('Everything: the weight card, the check-in and the streak are there', () => {

@@ -1,3 +1,5 @@
+import AttendanceButton from '../components/AttendanceButton.jsx'
+import DailyFitnessPanel from '../components/DailyFitnessPanel.jsx'
 import TrainerNotice from '../components/TrainerNotice.jsx'
 import { lookOnStart } from '../components/WhatsNew.jsx'
 import { useEffect, useMemo, useState } from 'react'
@@ -282,6 +284,7 @@ export default function Home() {
         party banner are buttons of their own beside it, not inside a card that is a button. */}
     {/* The cards below the plan are yours to arrange: Customize at the end of the page
         (components/PageLayout.jsx). Each keeps its own rule for when it has something to say. */}
+    <DailyFitnessPanel S={S} />
     <Arranged page="home" S={S} items={[
       // Monday: Your week; the 1st: Your month (lib/recap.js). Off in Settings → Look & Home.
       { id: 'recap', node: <RecapHomeCard S={S} /> },
@@ -291,14 +294,8 @@ export default function Home() {
       { id: 'deload', node: <DeloadCard S={S} /> },
       // This month's three challenges and how far you are (lib/challenges.js).
       { id: 'challenges', node: <ChallengesCard S={S} /> },
-      // Jump to the gym check-in cards (QR membership codes). Shown here as a quick tap on
-      // arrival at the gym; folds away per user via the "Gym check-in" switch in Settings.
-      { id: 'checkin', node: on('checkin') && (
-        <div className="card tap-host checkin-card">
-          <CardHead icon="qr" tint="var(--blue)" eyebrow={t('At the gym')} title={t('Check in')} open={{ onClick: () => nav('/checkin') }}
-            action={<Icon name="chevronRight" className="chev" />} />
-        </div>
-      ) },
+      // Attendance uses a single button; QR membership codes stay accessible separately.
+      { id: 'checkin', node: on('checkin') && <AttendanceButton S={S} onMembership={() => nav('/checkin')} /> },
       { id: 'bodyweight', node: on('body') && <div className="card">
       {/* one trailing action, Log; the goal lives with the goal line and the weigh-ins below (P2) */}
       <CardHead icon="scale" tint="var(--teal)" title={t('Body weight')} className="bw-head"
