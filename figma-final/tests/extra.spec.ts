@@ -78,9 +78,24 @@ test('settings can export full JSON backup and restore own settings',async({page
   await expect(page.getByRole('button',{name:'Enable reminder'})).toBeDisabled()
 })
 test('all growth screens stay within a small phone viewport',async({page})=>{
-  for(const label of ['Workouts','Macros','Body & Photos','Habits','Insights','Finances','Shadow AI','Settings & Backup']){
+  for(const label of ['Workouts','Macros','Body & Photos','Habits','Goals & Skills','Insights','Finances','Shadow AI','Settings & Backup']){
     await openTool(page,label)
     const size=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:innerWidth}))
     expect(size.scroll).toBeLessThanOrEqual(size.width+2)
   }
+})
+
+test('goals and skill practice log progress persist after restart',async({page})=>{
+  await openTool(page,'Goals & Skills')
+  await page.getByPlaceholder('Build a consistent workout routine').fill('Practice filmmaking')
+  await page.getByRole('button',{name:'Add goal'}).click()
+  await page.getByRole('button',{name:'Complete',exact:true}).click()
+  await expect(page.getByText('100%',{exact:true}).first()).toBeVisible()
+  await page.getByPlaceholder('Color grading').fill('DaVinci Resolve')
+  await page.getByRole('spinbutton',{name:'Practice minutes'}).fill('45')
+  await page.getByRole('button',{name:'Log practice'}).click()
+  await expect(page.getByText('45 min').first()).toBeVisible()
+  await page.reload();await openTool(page,'Goals & Skills')
+  await expect(page.getByText('45 min').first()).toBeVisible()
+  await expect(page.getByText('Practice filmmaking').first()).toBeVisible()
 })
