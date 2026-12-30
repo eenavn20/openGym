@@ -11,9 +11,9 @@
       "insetsHandling": "disable"
     },
     "SplashScreen": {
-      "launchShowDuration": 900,
+      "launchShowDuration": 220,
       "launchAutoHide": true,
-      "launchFadeOutDuration": 150,
+      "launchFadeOutDuration": 100,
       "backgroundColor": "#08090D",
       "showSpinner": false
     }

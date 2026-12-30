@@ -3,14 +3,15 @@ import { HydrationTank, StreakPet } from './TrackerArt'
 import {hasFinishedSetup,type Profile} from './ProfileStorage'
 import {HomeNavigation} from './HomeNavigation'
 import {applyAppearance, APPEARANCE_KEY, readAppearance, type Appearance} from './Appearance'
-import { WellnessOverview, ScaleCard } from './WellnessHub'
 import Intro from './Intro'
-import { CreatorPage } from './JackedSections'
 import type { ToolPage } from './ExtraFeatures'
 import {getCloudConfig} from './pods-data'
 import './intro.css'
 
 const ExtraFeatures=lazy(()=>import('./ExtraFeatures'))
+const WellnessOverview=lazy(()=>import('./WellnessHub').then(m=>({default:m.WellnessOverview})))
+const ScaleCard=lazy(()=>import('./WellnessHub').then(m=>({default:m.ScaleCard})))
+const CreatorPage=lazy(()=>import('./JackedSections').then(m=>({default:m.CreatorPage})))
 const WelcomeSetup=lazy(()=>import('./ProfileSetup').then(module=>({default:module.WelcomeSetup})))
 
 const paths = {
@@ -333,10 +334,10 @@ export default function App() {
       </>}
 
       {(page === 'overview' || page === 'weight') && <div className={`mt-5 ${page === 'weight' ? 'max-w-3xl' : ''}`}><WeightChart entries={weights} /></div>}
-      {page === 'weight' && <div className="mt-5 max-w-3xl"><ScaleCard onWeightSync={syncWeight} /></div>}
+      {page === 'weight' && <div className="mt-5 max-w-3xl"><Suspense fallback={<div className="p-4 text-secondary">Opening scale tools…</div>}><ScaleCard onWeightSync={syncWeight} /></Suspense></div>}
       {page === 'gym' && <div className="max-w-3xl">{gymPanel}</div>}
-      {page === 'wellness' && <WellnessOverview entries={entries} water={water} calories={calories} onWeightSync={syncWeight} />}
-      {page === 'creator' && <CreatorPage onNavigate={target=>{setPage(target as Page);window.scrollTo(0,0)}} />}
+      {page === 'wellness' && <Suspense fallback={<div className="p-4 text-secondary">Opening wellness…</div>}><WellnessOverview entries={entries} water={water} calories={calories} onWeightSync={syncWeight} /></Suspense>}
+      {page === 'creator' && <Suspense fallback={<div className="p-4 text-secondary">Opening Creator…</div>}><CreatorPage onNavigate={target=>{setPage(target as Page);window.scrollTo(0,0)}} /></Suspense>}
       {activeTool && <Suspense fallback={<div role="status" className="rounded-xl border border-card-line bg-card p-6 text-sm text-secondary">Opening {activeTool.label}…</div>}><ExtraFeatures page={page as ToolPage} entries={entries} onLogCalories={(name,kcal)=>save('diet',kcal,name)} appearance={appearance} onAppearanceChange={setAppearance}/></Suspense>}
       {page === 'water' && <div className="max-w-lg">{hydrationPanel}</div>}
       {page === 'diet' && <section className={`${panel} max-w-3xl p-6`}>
