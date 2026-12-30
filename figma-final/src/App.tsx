@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent, typ
 import { HydrationTank, StreakPet } from './TrackerArt'
 import { WellnessOverview, ScaleCard } from './WellnessHub'
 import Intro from './Intro'
-import {MoreHub,BodyHub,CreatorPage} from './JackedSections'
+import { CreatorPage } from './JackedSections'
 import type { ToolPage } from './ExtraFeatures'
 import './intro.css'
 
@@ -43,7 +43,7 @@ const trackers = [
   { id: 'water', label: 'Hydration', icon: 'water', color: 'bg-water-deep/60 text-water-blue', unit: 'L', action: 'Log water' },
 ] as const
 type Kind = typeof trackers[number]['id']
-type Page = 'overview' | 'wellness' | 'bodyhub' | 'more' | 'creator' | Kind | ToolPage
+type Page = 'overview' | 'wellness' | 'creator' | Kind | ToolPage
 type Entry = { id: string; kind: Kind; date: string; value: number; name?: string }
 const goals = { diet: 3500, water: 3000 }
 const dateLabel = (date: Date, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', options).format(date)
@@ -194,7 +194,6 @@ function LogDialog({ initial, close, save, checkedIn }: { initial: Kind; close: 
 
 export default function App() {
   const [page, setPage] = useState<Page>('overview')
-  const [detailsOpen,setDetailsOpen]=useState(false)
   const [log, setLog] = useState<Kind | null>(null)
   const [notice, setNotice] = useState('')
   const [today, setToday] = useState(() => dayKey())
@@ -237,25 +236,19 @@ export default function App() {
   const gymPanel = <GymWeek gymDays={gymDays} streak={streak} checkIn={() => save('gym', 1)} />
   const hydrationPanel = <Hydration water={water} add={ml => save('water', ml)} />
   const activity = [...entries].reverse().sort((a, b) => b.date.localeCompare(a.date)).filter(e => page === 'overview' || e.kind === page)
-  // Only five destinations are shown in the main navigation. All legacy
-  // tracker screens remain available through Body, Train or More.
-  const primaryNav=[
-    {id:'overview' as Page,label:'Today',icon:'grid' as IconName},
-    {id:'workouts' as Page,label:'Train',icon:'gym' as IconName},
-    {id:'bodyhub' as Page,label:'Body',icon:'scale' as IconName},
-    {id:'wellness' as Page,label:'Wellness',icon:'heart' as IconName},
-    {id:'more' as Page,label:'More',icon:'settings' as IconName},
+  const nav = [{ id: 'overview' as const, label: 'Overview', icon: 'grid' as const }, ...trackers, { id: 'wellness' as const, label: 'Wellness', icon: 'heart' as const }]
+  const toolsNav = [
+    {id:'workouts' as const,label:'Workouts',icon:'gym' as const},
+    {id:'macros' as const,label:'Macros',icon:'food' as const},
+    {id:'body' as const,label:'Body & Photos',icon:'camera' as const},
+    {id:'habits' as const,label:'Habits',icon:'target' as const},
+    {id:'goals' as const,label:'Goals & Skills',icon:'chart' as const},
+    {id:'insights' as const,label:'Insights',icon:'chart' as const},
+    {id:'finance' as const,label:'Finances',icon:'wallet' as const},
+    {id:'shadow' as const,label:'Shadow AI',icon:'sparkles' as const},
+    {id:'settings' as const,label:'Settings & Backup',icon:'settings' as const},
   ]
-  const route=(target:string)=>{setPage(target as Page);window.scrollTo(0,0)}
-  const primarySelected=page==='overview'?'overview':page==='workouts'||page==='gym'?'workouts':page==='bodyhub'||page==='weight'||page==='body'?'bodyhub':page==='wellness'?'wellness':'more'
-  const activeTool=([
-    {id:'workouts',label:'Workouts'},{id:'macros',label:'Macros'},
-    {id:'body',label:'Body & Photos'},{id:'habits',label:'Habits'},
-    {id:'goals',label:'Goals & Skills'},{id:'insights',label:'Insights'},
-    {id:'finance',label:'Finances'},{id:'shadow',label:'Shadow AI'},
-    {id:'settings',label:'Settings & Backup'},
-  ] as const).find(t=>t.id===page)
-  const utilityPage=['wellness','bodyhub','more','creator'].includes(page)
+  const activeTool=toolsNav.find(t=>t.id===page)
   const waterPercent = Math.min(100, Math.floor(water / goals.water * 100))
   function save(kind: Kind, value: number, name?: string) {
     const id = crypto.randomUUID()
@@ -279,44 +272,28 @@ export default function App() {
     setNotice('Weight imported from ' + source)
   }
   return <div className="min-h-screen lg:grid lg:grid-cols-[218px_minmax(0,1fr)]"><Intro/>
-    <aside className="hidden border-r border-[#2d2f39] bg-[#111319] lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
-      <button type="button" onClick={()=>route('overview')} className="flex min-h-[90px] items-center gap-3 px-6 text-left">
-        <span className="grid size-11 shrink-0 place-items-center rounded-[13px] border border-[#623044] bg-[#291522]">
-          {logoFailed?<span className="text-lg font-extrabold text-[#ff6b83]">J</span>:<img alt="" src="./grind-mode.svg" width="29" height="29" onError={()=>setLogoFailed(true)}/>}
-        </span>
-        <span><span className="block text-[20px] font-extrabold tracking-[.08em] text-white">JACKED</span><span className="mt-1 block text-[10px] font-semibold uppercase tracking-[.13em] text-[#8c8f9c]">By Naveen</span></span>
-      </button>
-      <p className="px-6 pb-3 pt-8 text-[10px] font-bold uppercase tracking-[.17em] text-[#838592]">Your workspace</p>
-      <nav aria-label="Primary navigation" className="space-y-2 px-4">
-       {primaryNav.map(n=><button key={n.id} type="button" aria-current={primarySelected===n.id?'page':undefined} className={`flex min-h-12 w-full items-center gap-3 rounded-xl border px-4 text-left text-sm font-bold transition-colors ${primarySelected===n.id?'border-[#663045] bg-[#291721] text-[#ff8097]':'border-transparent text-[#a0a3af] hover:bg-[#1c1e27] hover:text-white'}`} onClick={()=>route(n.id)}><Icon name={n.icon} size={21}/>{n.label}</button>)}
+    <aside className="border-b border-card-line bg-elevated lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0">
+      <div className="flex items-center gap-2.5 px-5 pt-5 pb-4 lg:px-6 lg:pt-8 lg:pb-12"><span className="grid size-10 shrink-0 place-items-center rounded-[11px] border border-strong bg-[#26141e] text-ink">{logoFailed ? <span aria-hidden="true" className="text-sm font-extrabold">J</span> : <img alt="" src="./grind-mode.svg" width="29" height="29" onError={() => setLogoFailed(true)} />}</span><span className="text-[19px] leading-none font-extrabold tracking-[-.045em] uppercase">JACKED</span></div>
+      <p className={`mb-2 hidden px-7 text-sm font-bold tracking-[.12em] uppercase lg:block ${muted}`}>Workspace</p>
+      <nav aria-label="Fitness tracker" className="gm-tools-nav flex gap-1 overflow-x-auto px-3 pb-3 lg:grid lg:overflow-visible lg:gap-2 lg:px-4">
+        {nav.map(n => <button type="button" key={n.id} aria-current={page === n.id ? 'page' : undefined} onClick={() => { setPage(n.id); window.scrollTo(0, 0) }} className={`flex shrink-0 min-h-11 items-center gap-2 rounded-[9px] border px-2.5 text-left text-sm font-semibold sm:px-3 lg:gap-3 ${page === n.id ? 'border-strong bg-[#291522] text-[#ff92a4]' : `border-transparent ${muted} hover:bg-surface hover:text-ink`}`}><Icon name={n.icon} size={18} />{n.label}</button>)}
       </nav>
-      <div className="mt-auto border-t border-[#2b2d35] p-4"><button className="flex min-h-12 w-full items-center gap-3 rounded-xl px-4 text-left text-sm font-semibold text-[#aeb0be] hover:bg-[#1d2028]" onClick={()=>route('creator')}><Icon name="sparkles" size={19}/>Created by Naveen</button></div>
+      <p className="mb-2 hidden px-7 pt-4 text-sm font-bold uppercase tracking-[.12em] text-secondary lg:block">More tools</p>
+      <nav aria-label="Growth tools" className="gm-tools-nav flex gap-1 overflow-x-auto px-3 pb-3 lg:grid lg:gap-2 lg:px-4">
+        {toolsNav.map(n=><button type="button" key={n.id} aria-current={page===n.id?'page':undefined} onClick={()=>{setPage(n.id);window.scrollTo(0,0)}} className={`flex min-h-11 shrink-0 items-center gap-2 rounded-[9px] border px-2.5 text-left text-sm font-semibold sm:px-3 lg:gap-3 ${page===n.id?'border-strong bg-[#291522] text-[#ff92a4]':'border-transparent text-secondary hover:bg-surface hover:text-ink'}`}><Icon name={n.icon} size={18}/>{n.label}</button>)}
+      </nav>
+      <button type="button" aria-current={page==='creator'?'page':undefined} onClick={()=>{setPage('creator');window.scrollTo(0,0)}} className={`mx-3 mb-2 flex min-h-11 shrink-0 items-center gap-2 rounded-[9px] border px-3 text-left text-sm font-semibold lg:mx-4 ${page==='creator'?'border-strong bg-[#291522] text-[#ff92a4]':'border-transparent text-secondary hover:bg-surface hover:text-ink'}`}><Icon name="sparkles" size={18}/> Creator &amp; About</button>
+      <div className="mt-auto hidden px-5 pb-6 lg:block"><div className="flex items-center gap-3 border-t border-card-line pt-5"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-sm font-extrabold text-ink">ME</span><div><p className="text-sm font-bold">Personal space</p><p className={`text-sm ${muted}`}>Local session</p></div></div></div>
     </aside>
-    <main className="mx-auto w-full max-w-[1480px] min-w-0 px-4 pt-6 pb-28 sm:px-7 lg:px-8 lg:pt-9 xl:px-10">
+
+    <main className="mx-auto w-full max-w-[1480px] min-w-0 px-4 pt-6 pb-9 sm:px-7 lg:px-8 lg:pt-9 xl:px-10">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div><div className={`mb-2 flex items-center gap-2 text-sm font-semibold ${muted}`}><Icon name="calendar" size={16} />{dateLabel(new Date(), { weekday: 'long', month: 'long', day: 'numeric' })}</div><h1 className="text-[34px] leading-[1.04] font-extrabold tracking-[-.06em] sm:text-[42px]">{page==='overview'?'Today':page==='bodyhub'?'Your Body':page==='more'?'More':page==='creator'?'Creator & About':page==='wellness'?'Wellness & Recovery':activeTool?activeTool.label:active?active.label:'Your progress'}</h1></div>
-        {page==='overview'?<button className={`${primary} text-sm`} onClick={()=>route('workouts')}><Icon name="gym" size={19}/> Start workout</button>:!activeTool&&!utilityPage&&<button className={`${primary} text-sm`} onClick={()=>setLog(active?.id??'weight')}><Icon name="plus" size={19}/>{active?.action??'Log activity'}</button>}
+        <div><div className={`mb-2 flex items-center gap-2 text-sm font-semibold ${muted}`}><Icon name="calendar" size={16} />{dateLabel(new Date(), { weekday: 'long', month: 'long', day: 'numeric' })}</div><h1 className="text-[34px] leading-[1.04] font-extrabold tracking-[-.06em] sm:text-[42px]">{page === 'creator' ? 'Creator & About' : page === 'wellness' ? 'Wellness & Recovery' : activeTool ? activeTool.label : active ? active.label : 'Today’s overview'}</h1></div>
+        {!activeTool && page !== 'wellness' && page !== 'creator' && <button className={`${primary} text-sm`} onClick={() => setLog(active?.id ?? 'weight')}><Icon name="plus" size={19} /> {active?.action ?? 'Log activity'}</button>}
       </header>
 
       {page === 'overview' && <>
-        <section className="mb-4 rounded-[22px] border border-[#57283b] bg-linear-to-br from-[#2a1420] to-[#14151d] p-5 sm:p-7">
-          <p className="text-xs font-extrabold uppercase tracking-[.18em] text-[#ff7e94]">JACKED · Daily mission</p>
-          <h2 className="mt-2 text-[28px] font-extrabold tracking-tight text-white">Own today.</h2>
-          <p className="mt-2 max-w-md text-sm leading-6 text-[#b7b4c0]">One workout. One habit. One step forward. Focus on what you can do next.</p>
-          <button type="button" className={primary+' mt-4'} onClick={()=>route('workouts')}><Icon name="gym" size={17}/> Start workout</button>
-        </section>
-        <div className="max-w-[750px]">{gymPanel}</div>
-        <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
-          {[
-            {id:'weight' as Page,title:'Weight',value:latest===undefined?'—':number(latest)+' kg'},
-            {id:'diet' as Page,title:'Nutrition',value:number(calories)+' kcal'},
-            {id:'water' as Page,title:'Hydration',value:liters(water)+' L'},
-          ].map(item=><button key={item.id} onClick={()=>route(item.id)} className="min-w-0 rounded-[16px] border border-[#2d2e39] bg-[#191b23] p-3 text-left hover:border-[#8a4052] sm:p-4"><span className="block text-[11px] font-bold text-[#a6a8b5]">{item.title}</span><strong className="mt-2 block break-words text-[16px] font-extrabold text-white sm:text-[20px]">{item.value}</strong></button>)}
-        </div>
-        <button type="button" className={secondary+' mt-5 w-full justify-between sm:max-w-[280px]'} onClick={()=>setDetailsOpen(v=>!v)} aria-expanded={detailsOpen} aria-controls="jacked-details">
-         {detailsOpen?'Hide detailed dashboard':'View detailed dashboard'} <Icon name={detailsOpen?'close':'right'} size={16}/>
-        </button>
-        {detailsOpen&&<div id="jacked-details" className="mt-5 space-y-5"><div className="max-w-[750px]">{hydrationPanel}</div>
+        <div className="grid gap-4 md:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)]">{gymPanel}{hydrationPanel}</div>
 
         <section aria-labelledby="snapshot" className="mt-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><h2 id="snapshot" className="text-[21px] font-extrabold tracking-[-.035em]">Daily snapshot</h2><span className={`text-sm font-medium ${muted}`}>Today at a glance</span></div>
@@ -330,16 +307,13 @@ export default function App() {
             </button>)}
           </div>
         </section>
-        </div>}
       </>}
 
-      {(page === 'weight' || page === 'overview' && detailsOpen) && <div className={`mt-5 ${page === 'weight' ? 'max-w-3xl' : ''}`}><WeightChart entries={weights} /></div>}
+      {(page === 'overview' || page === 'weight') && <div className={`mt-5 ${page === 'weight' ? 'max-w-3xl' : ''}`}><WeightChart entries={weights} /></div>}
       {page === 'weight' && <div className="mt-5 max-w-3xl"><ScaleCard onWeightSync={syncWeight} /></div>}
       {page === 'gym' && <div className="max-w-3xl">{gymPanel}</div>}
       {page === 'wellness' && <WellnessOverview entries={entries} water={water} calories={calories} onWeightSync={syncWeight} />}
-      {page === 'bodyhub' && <BodyHub latest={latest} water={water} calories={calories} onNavigate={route}/>} 
-      {page === 'more' && <MoreHub onNavigate={route}/>} 
-      {page === 'creator' && <CreatorPage onNavigate={route}/>} 
+      {page === 'creator' && <CreatorPage onNavigate={target=>{setPage(target as Page);window.scrollTo(0,0)}} />}
       {activeTool && <Suspense fallback={<div role="status" className="rounded-xl border border-card-line bg-card p-6 text-sm text-secondary">Opening {activeTool.label}…</div>}><ExtraFeatures page={page as ToolPage} entries={entries} onLogCalories={(name,kcal)=>save('diet',kcal,name)}/></Suspense>}
       {page === 'water' && <div className="max-w-lg">{hydrationPanel}</div>}
       {page === 'diet' && <section className={`${panel} max-w-3xl p-6`}>
@@ -348,18 +322,15 @@ export default function App() {
         <div aria-live="polite" className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm"><p className={`font-bold ${caloriesLeft === 0 ? 'text-[#a7e9c1]' : calorieNearGoal ? 'text-brand-light' : 'text-ink'}`}>{calorieNearGoal ? `Almost there — ${calorieStatus}` : calorieStatus}</p><span className={muted}>{caloriePercent}% of daily goal</span></div>
       </section>}
 
-      {!activeTool && !utilityPage && (page !== 'overview'||detailsOpen) && <section className={`${panel} mt-5 p-5 sm:p-6 ${page === 'overview' ? '' : 'max-w-3xl'}`}>
+      {!activeTool && page !== 'wellness' && page !== 'creator' && <section className={`${panel} mt-5 p-5 sm:p-6 ${page === 'overview' ? '' : 'max-w-3xl'}`}>
         <div className="mb-2 flex items-center justify-between gap-3"><h2 className="text-[19px] font-bold tracking-[-.025em]">{page === 'overview' ? 'Recent activity' : 'Log history'}</h2><button className={`${secondary} text-sm`} onClick={() => setLog(active?.id ?? 'weight')}><Icon name="plus" size={16} /> Add entry</button></div>
         {activity.length ? <ul className="divide-y divide-card-line">{(page === 'overview' ? activity.slice(0, 4) : activity).map(e => {
           const t = trackers.find(item => item.id === e.kind)!
           return <li key={e.id} className="flex min-w-0 items-center gap-3 py-3"><span className={`grid size-9 shrink-0 place-items-center rounded-[10px] ${t.color}`}><Icon name={t.icon} size={17} /></span><div className="min-w-0 flex-1"><p className="break-words text-sm font-bold">{e.name || t.action}</p><p className={`text-sm ${muted}`}>{e.date === today ? 'Today' : dateLabel(new Date(`${e.date}T12:00:00`), { month: 'short', day: 'numeric' })}</p></div><span className="shrink-0 text-sm font-bold">{entryValue(e)}</span></li>
         })}</ul> : <p className={`py-5 text-sm ${muted}`}>No entries yet. Add one to get started.</p>}
       </section>}
-      <footer className={`mt-7 flex flex-wrap items-center justify-between gap-2 text-xs ${muted}`}><span>Your entries remain stored on this device. Export a backup before clearing app data.</span><button type="button" onClick={()=>route('creator')} className="min-h-11 font-semibold text-[#ff8498]">JACKED · By Naveen</button></footer>
+      <footer className={`mt-5 flex flex-wrap items-center justify-between gap-3 text-sm ${muted}`}><span>Your entries are saved on this device. Export a backup before clearing app data.</span><button type="button" onClick={()=>{setPage('creator');window.scrollTo(0,0)}} className="min-h-11 text-sm font-semibold text-accent-text">JACKED · By Naveen</button></footer>
     </main>
-    <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-40 flex items-stretch justify-around border-t border-[#39323e] bg-[#111219] px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 lg:hidden">
-      {primaryNav.map(n=><button type="button" key={n.id} onClick={()=>route(n.id)} aria-current={primarySelected===n.id?'page':undefined} className={`flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold ${primarySelected===n.id?'bg-[#281723] text-[#ff7c93]':'text-[#9295a3]'}`}><Icon name={n.icon} size={20}/>{n.label}</button>)}
-    </nav>
     <div aria-live="polite" className="sr-only">{notice}</div>
     {log && <LogDialog initial={log} checkedIn={gymDays.has(today)} close={() => setLog(null)} save={save} />}
   </div>
