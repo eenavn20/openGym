@@ -1,8 +1,8 @@
 {
   "appId": "ch.duartesantos.opengym",
-  "appName": "openGym",
+  "appName": "GRIND MODE",
   "webDir": "dist",
-  "backgroundColor": "#0c0e12",
+  "backgroundColor": "#08090D",
   "android": {
     "allowMixedContent": true
   },
@@ -11,10 +11,10 @@
       "insetsHandling": "disable"
     },
     "SplashScreen": {
-      "launchShowDuration": 8000,
+      "launchShowDuration": 900,
       "launchAutoHide": true,
-      "launchFadeOutDuration": 180,
-      "backgroundColor": "#0c0e12",
+      "launchFadeOutDuration": 150,
+      "backgroundColor": "#08090D",
       "showSpinner": false
     }
   }
