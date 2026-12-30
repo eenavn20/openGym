@@ -1,6 +1,7 @@
 import {lazy,Suspense,useMemo,useState} from 'react'
 import {Capacitor,registerPlugin} from '@capacitor/core'
 const FriendPods=lazy(()=>import('./FriendPods').then(m=>({default:m.FriendPods})))
+import {FreeFriendPods} from './FreeFriendPods'
 import {type Data,dayOf,number} from './extra-data'
 import {type BaseEntry,panel,primary,secondary} from './ExtraFeatures'
 
@@ -67,6 +68,8 @@ export function FriendProgress({data,entries}:{data:Data;entries:BaseEntry[]}){
  const [status,setStatus]=useState('')
  const [error,setError]=useState('')
  const [preview,setPreview]=useState(false)
+ const [showCloud,setShowCloud]=useState(false)
+ const [showReport,setShowReport]=useState(false)
  const snapshot=useMemo(()=>buildFriendSnapshot(data,entries,flags,note),[data,entries,flags,note])
  const enabled=Object.values(flags).some(Boolean)
  const change=(key:keyof Flags)=>(checked:boolean)=>setFlags(curr=>({...curr,[key]:checked}))
@@ -101,14 +104,26 @@ export function FriendProgress({data,entries}:{data:Data;entries:BaseEntry[]}){
   finally{setBusy(false)}
  }
  return <div className="max-w-3xl space-y-5">
-  <Suspense fallback={<div role="status" className="rounded-xl border border-card-line bg-card p-5 text-sm text-secondary">Opening private Friend Pods…</div>}><FriendPods data={data} entries={entries}/></Suspense>
-  <div className="border-t border-card-line pt-4"><p className="text-xs font-extrabold uppercase tracking-[.12em] text-accent-text">Offline alternative</p><h3 className="mt-1 text-lg font-extrabold">One-time friend report</h3><p className="mt-1 text-sm text-secondary">Still available without accounts: create a single report and send it manually.</p></div>
+  <FreeFriendPods data={data} entries={entries}/>
+  <section className={panel} aria-label="Optional cloud friend pods">
+   <div className="flex flex-wrap items-center justify-between gap-3">
+    <div><h2 className="text-base font-extrabold">Optional cloud syncing</h2><p className="mt-1 text-xs text-secondary">For automatic progress updates when you're apart. Requires a configured Supabase project.</p></div>
+    <button type="button" className={secondary} aria-expanded={showCloud} onClick={()=>setShowCloud(v=>!v)}>{showCloud?'Hide cloud setup':'Open cloud setup'}</button>
+   </div>
+   {showCloud&&<div className="mt-4"><Suspense fallback={<div role="status" className="rounded-xl border border-card-line bg-elevated p-5 text-sm text-secondary">Opening optional cloud Pods…</div>}><FriendPods data={data} entries={entries}/></Suspense></div>}
+  </section>
+  <section className={panel}>
+   <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-extrabold">One-time friend report</h2><p className="mt-1 text-xs text-secondary">Send a readable summary without pairing or signing in.</p></div>
+    <button type="button" className={secondary} aria-expanded={showReport} onClick={()=>setShowReport(v=>!v)}>{showReport?'Hide report':'Make a report'}</button>
+   </div>
+  </section>
+  {showReport&&<div className="space-y-5">
   <section className={panel} aria-label="Friend progress sharing">
    <div className="flex flex-wrap items-center justify-between gap-3">
     <div><p className="text-xs font-extrabold uppercase tracking-[.14em] text-accent-text">Accountability circle</p><h2 className="mt-2 text-2xl font-extrabold tracking-tight">Friend Progress</h2></div>
     <span className="rounded-full border border-[#643342] bg-[#311c26] px-3 py-1.5 text-xs font-semibold text-[#ffafc0]">Private by default</span>
    </div>
-   <p className="mt-3 max-w-2xl text-sm leading-6 text-secondary">Let a friend check your progress without giving access to your private app. Choose exactly which stats to share. You control every shared detail. For accepted, continuously refreshed friend progress, use Friend Pods above with your own configured cloud.</p>
+   <p className="mt-3 max-w-2xl text-sm leading-6 text-secondary">Let a friend check your progress without giving access to your private app. Choose exactly which stats to share. You control every shared detail. For one-time sharing, use this report. Private direct pairing above works without any account.</p>
   </section>
   <section className={panel} aria-label="Choose shared stats">
    <h3 className="text-lg font-extrabold">What can your friend see?</h3>
@@ -144,7 +159,8 @@ export function FriendProgress({data,entries}:{data:Data;entries:BaseEntry[]}){
   </section>
   <section className={panel}>
    <h3 className="text-base font-extrabold">How friend tracking works in this version</h3>
-   <p className="mt-2 text-sm leading-6 text-secondary">Your friend can save the report and compare updates you send later. This version does not create a persistent online friend account or automatically transmit new health readings. That requires authenticated, permission-based sync, which must be configured separately.</p>
+   <p className="mt-2 text-sm leading-6 text-secondary">Your friend can save the report and compare updates you send later. For a private paired Pod without a server, use Free Friend Pods above. Automatic Internet syncing remains optional and requires cloud configuration.</p>
   </section>
+  </div>}
  </div>
 }
