@@ -9,6 +9,7 @@ const paths = {
   gym: 'M6 5v14 M3 8v8 M18 5v14 M21 8v8 M6 12h12 M1 12h2 M21 12h2',
   water: 'M12 2C9 7 5 10 5 15a7 7 0 0 0 14 0c0-5-4-8-7-13Z M8 15a4 4 0 0 0 4 4',
   fire: 'M12 22a7 7 0 0 0 7-7c0-4-3-6-4-7 0 3-2 4-2 4 1-5-3-9-3-9 0 4-5 7-5 12a7 7 0 0 0 7 7Z M10 21c-2-3 1-5 2-7 0 2 3 3 2 6',
+  heart: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z',
   calendar: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z M7 3v4 M17 3v4 M3 10h18',
   plus: 'M12 5v14 M5 12h14',
   right: 'M5 12h14 M13 6l6 6-6 6',
@@ -30,7 +31,7 @@ const trackers = [
   { id: 'water', label: 'Hydration', icon: 'water', color: 'bg-water-deep/60 text-water-blue', unit: 'L', action: 'Log water' },
 ] as const
 type Kind = typeof trackers[number]['id']
-type Page = 'overview' | Kind
+type Page = 'overview' | 'wellness' | Kind
 type Entry = { id: string; kind: Kind; date: string; value: number; name?: string }
 const goals = { diet: 3500, water: 3000 }
 const dateLabel = (date: Date, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', options).format(date)
@@ -223,7 +224,7 @@ export default function App() {
   const gymPanel = <GymWeek gymDays={gymDays} streak={streak} checkIn={() => save('gym', 1)} />
   const hydrationPanel = <Hydration water={water} add={ml => save('water', ml)} />
   const activity = [...entries].reverse().sort((a, b) => b.date.localeCompare(a.date)).filter(e => page === 'overview' || e.kind === page)
-  const nav = [{ id: 'overview' as const, label: 'Overview', icon: 'grid' as const }, ...trackers]
+  const nav = [{ id: 'overview' as const, label: 'Overview', icon: 'grid' as const }, ...trackers, { id: 'wellness' as const, label: 'Wellness', icon: 'heart' as const }]
   const waterPercent = Math.min(100, Math.floor(water / goals.water * 100))
   function save(kind: Kind, value: number, name?: string) {
     const id = crypto.randomUUID()
@@ -258,14 +259,12 @@ export default function App() {
 
     <main className="mx-auto w-full max-w-[1480px] min-w-0 px-4 pt-6 pb-9 sm:px-7 lg:px-8 lg:pt-9 xl:px-10">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div><div className={`mb-2 flex items-center gap-2 text-sm font-semibold ${muted}`}><Icon name="calendar" size={16} />{dateLabel(new Date(), { weekday: 'long', month: 'long', day: 'numeric' })}</div><h1 className="text-[34px] leading-[1.04] font-extrabold tracking-[-.06em] sm:text-[42px]">{active ? active.label : 'Today’s overview'}</h1></div>
-        <button className={`${primary} text-sm`} onClick={() => setLog(active?.id ?? 'weight')}><Icon name="plus" size={19} /> {active?.action ?? 'Log activity'}</button>
+        <div><div className={`mb-2 flex items-center gap-2 text-sm font-semibold ${muted}`}><Icon name="calendar" size={16} />{dateLabel(new Date(), { weekday: 'long', month: 'long', day: 'numeric' })}</div><h1 className="text-[34px] leading-[1.04] font-extrabold tracking-[-.06em] sm:text-[42px]">{page === 'wellness' ? 'Wellness & Recovery' : active ? active.label : 'Today’s overview'}</h1></div>
+        {page !== 'wellness' && <button className={`${primary} text-sm`} onClick={() => setLog(active?.id ?? 'weight')}><Icon name="plus" size={19} /> {active?.action ?? 'Log activity'}</button>}
       </header>
 
       {page === 'overview' && <>
         <div className="grid gap-4 md:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)]">{gymPanel}{hydrationPanel}</div>
-
-        <WellnessOverview entries={entries} water={water} calories={calories} onWeightSync={syncWeight} />
 
         <section aria-labelledby="snapshot" className="mt-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><h2 id="snapshot" className="text-[21px] font-extrabold tracking-[-.035em]">Daily snapshot</h2><span className={`text-sm font-medium ${muted}`}>Today at a glance</span></div>
@@ -284,6 +283,7 @@ export default function App() {
       {(page === 'overview' || page === 'weight') && <div className={`mt-5 ${page === 'weight' ? 'max-w-3xl' : ''}`}><WeightChart entries={weights} /></div>}
       {page === 'weight' && <div className="mt-5 max-w-3xl"><ScaleCard onWeightSync={syncWeight} /></div>}
       {page === 'gym' && <div className="max-w-3xl">{gymPanel}</div>}
+      {page === 'wellness' && <WellnessOverview entries={entries} water={water} calories={calories} onWeightSync={syncWeight} />}
       {page === 'water' && <div className="max-w-lg">{hydrationPanel}</div>}
       {page === 'diet' && <section className={`${panel} max-w-3xl p-6`}>
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-extrabold tracking-tight">Today’s nutrition</h2><p className={`mt-1 text-sm ${muted}`}>{notes.diet}</p></div><p><strong className="text-4xl font-extrabold tracking-tight">{values.diet}</strong> <span className={`text-sm font-semibold ${muted}`}>kcal</span></p></div>
@@ -291,13 +291,13 @@ export default function App() {
         <div aria-live="polite" className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm"><p className={`font-bold ${caloriesLeft === 0 ? 'text-[#a7e9c1]' : calorieNearGoal ? 'text-brand-light' : 'text-ink'}`}>{calorieNearGoal ? `Almost there — ${calorieStatus}` : calorieStatus}</p><span className={muted}>{caloriePercent}% of daily goal</span></div>
       </section>}
 
-      <section className={`${panel} mt-5 p-5 sm:p-6 ${page === 'overview' ? '' : 'max-w-3xl'}`}>
+      {page !== 'wellness' && <section className={`${panel} mt-5 p-5 sm:p-6 ${page === 'overview' ? '' : 'max-w-3xl'}`}>
         <div className="mb-2 flex items-center justify-between gap-3"><h2 className="text-[19px] font-bold tracking-[-.025em]">{page === 'overview' ? 'Recent activity' : 'Log history'}</h2><button className={`${secondary} text-sm`} onClick={() => setLog(active?.id ?? 'weight')}><Icon name="plus" size={16} /> Add entry</button></div>
         {activity.length ? <ul className="divide-y divide-card-line">{(page === 'overview' ? activity.slice(0, 4) : activity).map(e => {
           const t = trackers.find(item => item.id === e.kind)!
           return <li key={e.id} className="flex min-w-0 items-center gap-3 py-3"><span className={`grid size-9 shrink-0 place-items-center rounded-[10px] ${t.color}`}><Icon name={t.icon} size={17} /></span><div className="min-w-0 flex-1"><p className="break-words text-sm font-bold">{e.name || t.action}</p><p className={`text-sm ${muted}`}>{e.date === today ? 'Today' : dateLabel(new Date(`${e.date}T12:00:00`), { month: 'short', day: 'numeric' })}</p></div><span className="shrink-0 text-sm font-bold">{entryValue(e)}</span></li>
         })}</ul> : <p className={`py-5 text-sm ${muted}`}>No entries yet. Add one to get started.</p>}
-      </section>
+      </section>}
       <footer className={`mt-5 text-sm ${muted}`}>Your entries are saved on this device. Export a backup before clearing app data.</footer>
     </main>
     <div aria-live="polite" className="sr-only">{notice}</div>
