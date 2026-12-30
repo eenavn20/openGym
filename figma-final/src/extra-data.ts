@@ -47,7 +47,7 @@ export function summarizeWeek(d:Data, reference=new Date()){
   meals:meals.length,protein:meals.reduce((n,m)=>n+m.protein,0),checked}
 }
 export const backupKeys=[
- 'grind-mode-tracker-local-v3',ADDON_KEY,'grind-manual-sleep-v1','grind-health-connect-opt-in-v1'
+ 'grind-mode-tracker-local-v3',ADDON_KEY,'grind-manual-sleep-v1','grind-health-connect-opt-in-v1','grind-shadow-chat-v1'
 ] as const
 export function backupData(now=new Date()):string{
  const values:Record<string,string>={}
