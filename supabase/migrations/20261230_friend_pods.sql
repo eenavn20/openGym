@@ -202,6 +202,10 @@ begin
 end;
 $$;
 
+-- On a project that tested an earlier preview, remove the prior insecure
+-- three-argument overload before installing the membership-scoped version.
+drop function if exists public.jacked_publish_progress(uuid,jsonb,jsonb);
+
 create or replace function public.jacked_publish_progress(
   p_pod_id uuid,p_flags jsonb,p_payload jsonb,p_scope jsonb
 ) returns void language plpgsql security definer set search_path = '' as $
