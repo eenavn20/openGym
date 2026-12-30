@@ -241,6 +241,7 @@ export default function App() {
     {id:'macros' as const,label:'Macros',icon:'food' as const},
     {id:'body' as const,label:'Body & Photos',icon:'camera' as const},
     {id:'habits' as const,label:'Habits',icon:'target' as const},
+    {id:'goals' as const,label:'Goals & Skills',icon:'chart' as const},
     {id:'insights' as const,label:'Insights',icon:'chart' as const},
     {id:'finance' as const,label:'Finances',icon:'wallet' as const},
     {id:'shadow' as const,label:'Shadow AI',icon:'sparkles' as const},
