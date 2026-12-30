@@ -42,17 +42,15 @@ function dayKey(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 function seed(): Entry[] {
-  return [
-    ...[[-28, 74.3], [-21, 73.9], [-14, 73.7], [-7, 73.6], [-6, 73.5], [-5, 73.7], [-4, 73.1], [-3, 73.25], [-2, 72.8], [-1, 72.95], [0, 72.4]].map(([day, value], i) => ({ id: `w${i}`, kind: 'weight' as const, date: dayKey(offset(day)), value })),
-    { id: 'water1', kind: 'water', date: dayKey(), value: 1500 },
-  ]
+  return []
 }
-const storageKey = 'grind-mode-tracker-session-v2'
+
+const storageKey = 'grind-mode-tracker-local-v3'
 function loadEntries(): Entry[] {
   try {
-    const saved = sessionStorage.getItem(storageKey)
+    const saved = localStorage.getItem(storageKey)
     if (saved !== null) return JSON.parse(saved) as Entry[]
-    const previous = sessionStorage.getItem('stride-tracker-session-v1')
+    const previous = localStorage.getItem('stride-tracker-session-v1')
     if (previous !== null) {
       // Reset gym history once; drop only demo meals so they don't count toward the real target.
       return (JSON.parse(previous) as Entry[]).filter(entry =>
@@ -188,7 +186,7 @@ export default function App() {
   const [entries, setEntries] = useState<Entry[]>(loadEntries)
   const [logoFailed, setLogoFailed] = useState(false)
   useEffect(() => {
-    try { sessionStorage.setItem(storageKey, JSON.stringify(entries)) } catch { /* leave data in memory */ }
+    try { localStorage.setItem(storageKey, JSON.stringify(entries)) } catch { /* leave data in memory */ }
   }, [entries])
   useEffect(() => {
     const midnight = offset(1)
@@ -286,7 +284,7 @@ export default function App() {
           return <li key={e.id} className="flex min-w-0 items-center gap-3 py-3"><span className={`grid size-9 shrink-0 place-items-center rounded-[10px] ${t.color}`}><Icon name={t.icon} size={17} /></span><div className="min-w-0 flex-1"><p className="break-words text-sm font-bold">{e.name || t.action}</p><p className={`text-sm ${muted}`}>{e.date === today ? 'Today' : dateLabel(new Date(`${e.date}T12:00:00`), { month: 'short', day: 'numeric' })}</p></div><span className="shrink-0 text-sm font-bold">{entryValue(e)}</span></li>
         })}</ul> : <p className={`py-5 text-sm ${muted}`}>No entries yet. Add one to get started.</p>}
       </section>
-      <footer className={`mt-5 text-sm ${muted}`}>Includes sample activity. Your changes stay in this browser tab’s session.</footer>
+      <footer className={`mt-5 text-sm ${muted}`}>Your entries are saved on this device. Export a backup before clearing app data.</footer>
     </main>
     <div aria-live="polite" className="sr-only">{notice}</div>
     {log && <LogDialog initial={log} checkedIn={gymDays.has(today)} close={() => setLog(null)} save={save} />}
