@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "JACKED — By Naveen",
+  "short_name": "JACKED",
+  "description": "Your private offline-first fitness and progress tracker",
+  "display": "standalone",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#08090D",
+  "theme_color": "#08090D",
+  "icons": [
+    {
+      "src": "./grind-mode.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

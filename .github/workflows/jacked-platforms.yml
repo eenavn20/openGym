@@ -1,0 +1,102 @@
+name: JACKED Windows and iOS web packages
+on:
+  push:
+    branches:
+      - custom/jacked-v7-platforms
+    paths:
+      - 'figma-final/**'
+      - 'desktop/**'
+      - '.github/workflows/jacked-platforms.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Typecheck and build iOS/Desktop web
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install JACKED dependencies
+        working-directory: figma-final
+        run: npm install --no-audit --no-fund
+      - name: Typecheck JACKED
+        working-directory: figma-final
+        run: npx tsc --noEmit
+      - name: Build offline-first web app
+        working-directory: figma-final
+        run: npm run build
+      - name: Make portable web folder ZIP
+        run: cd figma-final/dist && zip -qr ../../JACKED-Web-iOS-PC.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JACKED-Web-iOS-PC
+          path: JACKED-Web-iOS-PC.zip
+          if-no-files-found: error
+
+  windows:
+    name: Package Windows portable EXE
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install JACKED app
+        working-directory: figma-final
+        run: npm install --no-audit --no-fund
+      - name: Build JACKED web assets
+        working-directory: figma-final
+        run: npm run build
+      - name: Install Electron packager
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: Generate original JACKED skull icon
+        working-directory: desktop
+        run: npm run build:icon
+      - name: Copy app into offline desktop bundle
+        shell: pwsh
+        run: Copy-Item -Path figma-final/dist -Destination desktop/web -Recurse
+      - name: Package Windows EXE
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run package:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JACKED-Windows-Portable
+          path: desktop/release/*.exe
+          if-no-files-found: error
+
+  pages:
+    name: Host installable iOS and PC app on GitHub Pages
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build static iOS/desktop installable app
+        working-directory: figma-final
+        run: npm install --no-audit --no-fund && npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: figma-final/dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
