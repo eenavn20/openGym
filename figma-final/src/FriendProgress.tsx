@@ -1,4 +1,4 @@
-import {useMemo,useState,type FormEvent} from 'react'
+import {useMemo,useState} from 'react'
 import {Capacitor,registerPlugin} from '@capacitor/core'
 import {type Data,dayOf,number} from './extra-data'
 import {type BaseEntry,panel,primary,secondary} from './ExtraFeatures'
