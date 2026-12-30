@@ -36,9 +36,9 @@ test('creator page shows By Naveen and routes back to original features',async({
  await page.getByRole('navigation',{name:'Fitness tracker'}).getByRole('button',{name:'Hydration'}).click()
  await expect(page.getByRole('meter',{name:'Hydration toward your 3-liter daily goal'})).toBeVisible()
 })
-test('legacy tools and offline tracking remain accessible on small phone',async({page})=>{
+test('approved active tools and offline tracking remain accessible on small phone',async({page})=>{
  const nav=page.getByRole('navigation',{name:'Growth tools'})
- for(const label of ['Workouts','Macros','Body & Photos','Habits','Goals & Skills','Insights','Finances','Shadow AI','Settings & Backup']){
+ for(const label of ['Workouts','Macros','Habits','Goals & Skills','Insights','Friend Progress','Settings & Backup']){
   await nav.getByRole('button',{name:label,exact:true}).click()
   await expect(page.getByRole('heading',{name:label,exact:true}).first()).toBeVisible()
  }
