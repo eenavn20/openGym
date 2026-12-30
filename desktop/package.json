@@ -1,0 +1,39 @@
+{
+  "name": "jacked-desktop",
+  "version": "7.0.0",
+  "description": "JACKED personal fitness and discipline tracker for Windows",
+  "private": true,
+  "main": "main.cjs",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "package:win": "electron-builder --win portable --x64 --publish never",
+    "build:icon": "node build-icon.cjs"
+  },
+  "devDependencies": {
+    "electron": "^36.9.0",
+    "electron-builder": "^26.0.12",
+    "@resvg/resvg-js": "^2.6.2"
+  },
+  "build": {
+    "appId": "com.jacked.desktop",
+    "productName": "JACKED",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "package.json",
+      "jacked.ico",
+      "web/**/*"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "jacked.ico"
+    },
+    "portable": {
+      "artifactName": "JACKED-Windows-${version}.exe"
+    }
+  }
+}
