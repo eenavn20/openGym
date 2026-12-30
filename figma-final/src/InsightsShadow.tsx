@@ -66,6 +66,7 @@ export function Shadow({data,entries}:Props){
  const [mode,setMode]=useState<'offline'|'gemini'>('offline')
  const [busy,setBusy]=useState(false)
  const [error,setError]=useState('')
+ const [accessCode,setAccessCode]=useState('')
  useEffect(()=>{try{localStorage.setItem(CHAT_KEY,JSON.stringify(chat.slice(-40)))}catch{}},[chat])
  const hasEndpoint=/^https:\/\//.test(data.settings.aiEndpoint)
  const submit=async(e:FormEvent)=>{
@@ -75,9 +76,10 @@ export function Shadow({data,entries}:Props){
   try{
    if(mode==='gemini'){
     if(!hasEndpoint)throw Error('Configure an HTTPS Gemini proxy under Settings first. Never paste your Gemini API key into the app.')
+    if(!accessCode.trim())throw Error('Enter your private proxy access code below. It is not the Gemini API key.')
     const ctrl=new AbortController();const timeout=setTimeout(()=>ctrl.abort(),20000)
     let response:Response
-    try{response=await fetch(data.settings.aiEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+    try{response=await fetch(data.settings.aiEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessCode.trim()},
       body:JSON.stringify({message:input,history:chat.slice(-8),summary:{workouts:summarizeWeek(data).workouts,steps:'use Health Connect',meals:data.meals.filter(x=>x.date===dayOf()).length,proteinToday:data.meals.filter(x=>x.date===dayOf()).reduce((n,m)=>n+m.protein,0)},app:'GRIND MODE'}),signal:ctrl.signal})}
     finally{clearTimeout(timeout)}
     if(!response.ok)throw Error('Gemini server returned '+response.status+'. Check your endpoint configuration.')
@@ -98,6 +100,7 @@ export function Shadow({data,entries}:Props){
     {chat.map((m,i)=><div className={'max-w-[94%] rounded-xl px-3 py-2 text-sm leading-6 whitespace-pre-wrap '+(m.role==='you'?'ml-auto bg-brand-dark text-white':'mr-auto bg-surface text-ink')} key={i}><span className="mb-1 block text-[10px] font-bold uppercase tracking-wider opacity-70">{m.role==='you'?'You':'Shadow'}</span>{m.text}</div>)}
     {busy&&<p role="status" className="text-xs text-secondary">Shadow is preparing a response…</p>}
    </div>
+   {mode==='gemini'&&<label className="mt-3 block text-xs font-semibold text-secondary">Private proxy access code (not saved)<input aria-label="Shadow proxy access code" className={field+' mt-1'} type="password" autoComplete="off" placeholder="Your Cloudflare Worker access code" value={accessCode} onChange={e=>setAccessCode(e.target.value.slice(0,250))}/></label>}
    {mode==='gemini'&&<p className="mt-2 text-xs text-[#ffb2c2]">{hasEndpoint?'Gemini sends your question and a minimal workout/meal summary to the endpoint you configured. No photos or finance entries are included.':'Gemini needs a private HTTPS server endpoint configured in Settings. Offline guide is available now.'}</p>}
    {error&&<p role="alert" className="mt-3 text-sm text-[#ffb2c2]">{error}</p>}
    <form onSubmit={submit} className="mt-4 flex gap-2"><label className="sr-only" htmlFor="shadow-message">Message Shadow</label><input id="shadow-message" className={field} maxLength={1500} placeholder="Ask Shadow about today's progress…" value={message} onChange={e=>setMessage(e.target.value)}/><button className={primary} disabled={busy||!message.trim()}>Send</button></form>
