@@ -1,0 +1,11 @@
+/* GPU-friendly launch sequence; no backdrop blurs, canvas, or JavaScript frames. */
+.gm-intro{position:fixed;inset:0;z-index:9999;background:#08090d;display:flex;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;opacity:1;transition:opacity .24s ease}
+.gm-intro-out{opacity:0}
+.gm-intro-emblem{width:112px;height:112px;display:grid;place-items:center;border:1px solid #502332;border-radius:26px;background:linear-gradient(135deg,#28111b,#090a0e);box-shadow:0 0 36px #c90f3444;animation:gm-reveal .65s cubic-bezier(.18,.9,.28,1) both}
+.gm-intro-emblem img{width:82px;height:82px;filter:drop-shadow(0 0 10px #ff304e55)}
+.gm-intro-title{font:800 26px/1.1 Manrope,system-ui,sans-serif;letter-spacing:.12em;color:#f8f8fb;margin-top:25px;animation:gm-rise .65s .10s ease both}
+.gm-intro-title span{color:#ff4b64}
+.gm-intro-tagline{font:700 9px/1.5 Manrope,system-ui,sans-serif;letter-spacing:.27em;color:#81808b;margin-top:11px;animation:gm-rise .65s .24s ease both}
+@keyframes gm-reveal{from{opacity:0;transform:translate3d(0,17px,0) scale(.82)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes gm-rise{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media(prefers-reduced-motion:reduce){.gm-intro,.gm-intro-emblem,.gm-intro-title,.gm-intro-tagline{animation:none!important;transition:none!important}}
