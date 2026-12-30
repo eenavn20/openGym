@@ -28,11 +28,11 @@ export function Settings({data,setData}:Props){
   setError('');setStatus('');setBusy(true)
   try{
    const content=backupData()
-   const filename='GRIND_MODE_Backup_'+new Date().toISOString().slice(0,10)+'.json'
+   const filename='JACKED_Backup_'+new Date().toISOString().slice(0,10)+'.json'
    if(isNative()){
     await files.writeFile({path:filename,data:b64(content),directory:'CACHE'})
     const {uri}=await files.getUri({path:filename,directory:'CACHE'})
-    await share.share({title:'GRIND MODE private backup',url:uri,dialogTitle:'Save backup to your chosen private location'})
+    await share.share({title:'JACKED private backup',url:uri,dialogTitle:'Save backup to your chosen private location'})
    }else{
     const url=URL.createObjectURL(new Blob([content],{type:'application/json;charset=utf-8'}))
     const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove()
@@ -48,7 +48,7 @@ export function Settings({data,setData}:Props){
   try{
    if(file.size>8000000)throw Error('Backup file exceeds 8 MB')
    const values=validateBackup(await file.text())
-   if(!window.confirm('Restore backup? This replaces the GRIND MODE data on this device. Export your current data first.'))return
+   if(!window.confirm('Restore backup? This replaces the JACKED data on this device. Export your current data first.'))return
    Object.entries(values).forEach(([k,v])=>localStorage.setItem(k,v))
    window.location.reload()
   }catch(e){setError('Restore failed: '+String(e instanceof Error?e.message:e))}
@@ -63,7 +63,7 @@ export function Settings({data,setData}:Props){
    const [hour,minute]=data.settings.reminderTime.split(':').map(Number)
    if(!Number.isInteger(hour)||!Number.isInteger(minute)||hour<0||hour>23||minute<0||minute>59)throw Error('Choose a valid reminder time')
    await notifications.cancel({notifications:[{id:18120}]})
-   await notifications.schedule({notifications:[{id:18120,title:'GRIND MODE',body:'Check your habits, meals, water and recovery today.',schedule:{on:{hour,minute},repeats:true}}]})
+   await notifications.schedule({notifications:[{id:18120,title:'JACKED',body:'Check your habits, meals, water and recovery today.',schedule:{on:{hour,minute},repeats:true}}]})
    setStatus('Daily reminder scheduled for '+data.settings.reminderTime+' (subject to Android notification settings).')
   }catch(e){setError(String(e instanceof Error?e.message:e))}
   finally{setBusy(false)}
