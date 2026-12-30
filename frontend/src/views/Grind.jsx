@@ -179,26 +179,29 @@ function WaterQuick({day,water}) {
   const add=ml=>saveDay(day,d=>({waterMl:Math.max(0,num(d.waterMl)+ml),waterEvents:[...(d.waterEvents||[]),{id:Date.now()+Math.random(),ml,at:Date.now()}]}))
   return <div className="gm-water-buttons"><button onClick={()=>add(250)}>+250 ML</button><button onClick={()=>add(500)}>+500 ML</button><button onClick={()=>add(-250)} disabled={!water}>−250 ML</button></div>
 }
+function FigmaSidebar(){const nav=useNavigate();const items=[['Overview','/grind','▦'],['Weight','/weight','▣'],['Nutrition','/fuel','⚑'],['Gym','/log','↔'],['Hydration','/water','♧']];return <aside className="gm-figma-sidebar"><div className="gm-figma-logo"><Skull size={22}/> GRIND <span>MODE</span></div><div className="gm-figma-workspace">WORKSPACE</div>{items.map(([name,to,icon])=><button key={name} className={(window.location.pathname===to?'active':'')} onClick={()=>nav(to)}><span>{icon}</span>{name}</button>)}<div className="gm-figma-account">PERSONAL SPACE<small>Local data</small></div></aside>}
+function FigmaLayout({children}){return <div className="gm-figma-layout"><FigmaSidebar/><div className="gm-figma-content">{children}</div></div>}
 export function GrindHome() {
   const S=useStore(s=>s.S),nav=useNavigate(),day=useDay()
   const {goals,data,nutrients,completed,total}=goalData(S,day)
-  return <main className="gm-screen">
-    <Header eyebrow="DAILY COMMAND CENTRE" title="OWN THE DAY." sub="Less noise. More consistency." right={<button aria-label="Settings" className="gm-header-action" onClick={()=>nav('/settings')}>⚙</button>}/>
-    <StreakCard S={S} day={day}/>
-    <WeightCard S={S}/>
-    <div className="gm-two">
-      <button className="gm-panel gm-metric" onClick={()=>nav('/fuel')}><span>🔥 CALORIES</span><strong>{short(nutrients.calories)}</strong><small>/ {short(goals.calories)} kcal</small><Ring value={nutrients.calories} max={goals.calories}/></button>
-      <button className="gm-panel gm-metric" onClick={()=>nav('/fuel')}><span>● PROTEIN</span><strong>{short(nutrients.protein)}g</strong><small>/ {short(goals.protein)}g</small><Ring value={nutrients.protein} max={goals.protein}/></button>
+  const water=num(data.waterMl),streak=dailyStreak(S,day),weights=[...(S.bodyweight||[])].sort((a,b)=>a.d.localeCompare(b.d)),latest=weights.at(-1)?.w;
+  return <FigmaLayout><main className="gm-screen gm-figma-home">
+    <div className="gm-figma-heading"><div><small>{niceDate(day)}</small><h1>Today's overview</h1></div><button className="gm-figma-red" onClick={()=>nav('/log')}>+ Log activity</button></div>
+    <div className="gm-figma-top"><div className="gm-figma-streak"><StreakCard S={S} day={day}/><div className="gm-figma-week"><small>Last 7 days</small><div>{Array.from({length:7},(_,i)=>{const d=shift(day,i-6);return <span key={d}><b>{dayFrom(d).toLocaleDateString(undefined,{weekday:'short'})}</b>{S.gymAttendance?.[d]?.present?'✓':'·'}</span>})}</div></div></div>
+      <section className="gm-figma-water"><div className="gm-figma-overline">♧ HYDRATION</div><div className="gm-between"><h2>Fuel the fire.</h2><span>{(water/1000).toFixed(2)} <small>/ {(goals.waterMl/1000).toFixed(2)} L</small></span></div><WaterBottle water={water} goal={goals.waterMl}/><small>Add water</small><WaterQuick day={day} water={water}/></section>
     </div>
-    <button type="button" className="gm-panel gm-water-summary" onClick={()=>nav('/water')}>
-      <div className="gm-between"><strong>◈ TODAY’S WATER</strong><span>{Math.round(pct(data.waterMl,goals.waterMl))}%</span></div>
-      <div className="gm-between"><span>{(num(data.waterMl)/1000).toFixed(2)} / {(goals.waterMl/1000).toFixed(2)} L</span><span>VIEW BOTTLE ↗</span></div>
-      <Meter value={num(data.waterMl)} max={goals.waterMl}/>
-    </button>
-    <Attendance S={S} day={day}/>
-    <div className="gm-panel gm-home-mini"><div className="gm-between"><strong>DAILY DISCIPLINE</strong><span>{completed} / {total}</span></div><Meter value={completed} max={total}/><button onClick={()=>nav('/habits')}>VIEW ALL HABITS <span>↗</span></button></div>
-    <div className="gm-panel gm-home-mini"><div className="gm-between"><strong>WORKOUT JOURNAL</strong><span>{(S.workouts||[]).filter(w=>w.d===day).length} TODAY</span></div><button onClick={()=>nav('/log')}>OPEN DAILY WORKOUT LOG <span>↗</span></button></div>
-  </main>
+    <div className="gm-figma-section"><h3>Daily snapshot</h3><small>Today at a glance</small></div>
+    <div className="gm-figma-snap">
+      <button onClick={()=>nav('/weight')}><span>▣ Weight</span><strong>{latest??'—'} <small>kg</small></strong><small>Track your progress</small></button>
+      <button onClick={()=>nav('/fuel')}><span>⚑ Nutrition</span><strong>{short(nutrients.calories)} <small>kcal</small></strong><small>of {short(goals.calories)} kcal today</small><Meter value={nutrients.calories} max={goals.calories}/></button>
+      <button onClick={()=>nav('/log')}><span>♨ Gym streak</span><strong>{streak} <small>days</small></strong><small>Current gym streak</small></button>
+      <button onClick={()=>nav('/water')}><span>♧ Hydration</span><strong>{(water/1000).toFixed(1)} <small>L</small></strong><small>of {(goals.waterMl/1000).toFixed(1)} L today</small><Meter value={water} max={goals.waterMl}/></button>
+    </div>
+    <div className="gm-figma-section"><h3>Weight trend</h3><button onClick={()=>nav('/weight')}>View history ↗</button></div>
+    <WeightCard S={S}/>
+    <div className="gm-figma-section"><h3>Recent activity</h3><button onClick={()=>nav('/log')}>+ Add entry</button></div>
+    <div className="gm-panel gm-figma-recent">{(S.workouts||[]).slice(-4).reverse().map((w,i)=><div key={i}>Gym workout <span>{niceDate(w.d)}</span></div>)}{!S.workouts?.length&&<p>No entries yet. Add one to get started.</p>}</div>
+  </main></FigmaLayout>
 }
 export function GrindWater() {
   const S=useStore(s=>s.S),day=useDay(),{goals,data}=goalData(S,day)
@@ -207,7 +210,7 @@ export function GrindWater() {
   const [historyDay,setHistoryDay]=useState(day)
   useEffect(()=>setHistoryDay(day),[day])
   const hist=Object.entries(S.dailyFitness||{}).filter(([d,v])=>num(v.waterMl)>0).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,7)
-  return <main className="gm-screen gm-water-screen">
+  return <FigmaLayout><main className="gm-screen gm-water-screen gm-figma-subpage">
     <Header eyebrow="THE HYDRATION ENGINE" title={<>FUEL THE <em>FIRE.</em></>} sub="Every drop moves the bottle."/>
     <WaterBottle water={water} goal={goals.waterMl}/>
     <div className="gm-water-tally"><span>TODAY’S INTAKE</span><strong>{(water/1000).toFixed(2)} <small>L</small></strong><div>GOAL {(goals.waterMl/1000).toFixed(2)} L</div></div>
@@ -218,7 +221,7 @@ export function GrindWater() {
     <div className="gm-panel"><div className="gm-between"><strong>LAST 7 RECORDED DAYS</strong><span className="gm-soft">LITRES</span></div>
       <div className="gm-water-history">{hist.length?hist.map(([d,v])=><div key={d}><span>{niceDate(d)}</span><Meter value={num(v.waterMl)} max={goals.waterMl}/><b>{(num(v.waterMl)/1000).toFixed(2)}</b></div>):<p className="gm-note">Your water history will appear here after your first log.</p>}</div>
     </div>
-  </main>
+  </main></FigmaLayout>
 }
 const setText = set => [Number.isFinite(Number(set.w))?set.w+' kg':null, Number.isFinite(Number(set.r))?set.r+' reps':null,Number.isFinite(Number(set.sec))?set.sec+' sec':null].filter(Boolean).join(' · ')
 export function GrindLog() {
@@ -226,7 +229,7 @@ export function GrindLog() {
   const [day,setDay]=useState(currentToday)
   const records=(S.workouts||[]).filter(w=>w.d===day).sort((a,b)=>(a.start||0)-(b.start||0))
   const all=(S.workouts||[]).slice().sort((a,b)=>b.d.localeCompare(a.d))
-  return <main className="gm-screen">
+  return <FigmaLayout><main className="gm-screen gm-figma-subpage">
     <Header eyebrow="PROOF OF WORK" title="WORKOUT LOG." sub="Your training, day by day."/>
     <div className="gm-daypicker"><button aria-label="Previous day" onClick={()=>setDay(d=>shift(d,-1))}>‹</button>
       <div><span>SELECTED DAY</span><input aria-label="Workout date" type="date" max={currentToday()} value={day} onChange={e=>e.target.value&&setDay(e.target.value)}/></div>
@@ -244,7 +247,7 @@ export function GrindLog() {
     <div className="gm-two gm-log-actions"><button className="gm-cta" onClick={()=>startPickerSheet()}>▶ START WORKOUT</button><button className="gm-secondary" onClick={()=>logPastWorkoutSheet()}>+ PAST WORKOUT</button></div>
     <div className="gm-between gm-section-title"><h3>RECENT HISTORY</h3><button className="gm-text-button" onClick={()=>nav('/history')}>SEE ALL ↗</button></div>
     <div className="gm-panel gm-history-list">{all.length?all.slice(0,8).map(w=><button key={w.id||w.start} onClick={()=>{setDay(w.d);window.scrollTo({top:0,behavior:'smooth'})}}><span>{niceDate(w.d)}</span><strong>{w.name||'Training session'}</strong><span>{w.entries?.length||0} ↗</span></button>):<p className="gm-note">Your training timeline starts with your first workout.</p>}</div>
-  </main>
+  </main></FigmaLayout>
 }
 const GROUPS=['Chest','Back','Shoulders','Biceps','Triceps','Quads','Hamstrings','Glutes','Calves','Core']
 function groupsFor(ex) {
