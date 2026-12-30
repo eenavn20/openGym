@@ -144,3 +144,7 @@ html[data-grind="true"] #app{background:linear-gradient(145deg,rgba(88,7,29,.17)
 #tabbar.gm-tabbar .tab-ic .icn{font-size:23px}#tabbar.gm-tabbar button.on{color:#ff4966}#tabbar.gm-tabbar button.on .icn{color:#ff4966}
 @media(max-width:355px){.gm-screen{padding-inline:12px}.gm-streak-number{font-size:50px}.gm-water-buttons button{font-size:11px}.gm-group-bars>div{grid-template-columns:67px 1fr 25px}}
 @media(prefers-reduced-motion:reduce){.gm-screen *{animation:none!important;transition:none!important}}
+
+/* Exact Ember corgi artwork from the Figma Make design */
+.gm-corgi{width:58%;max-height:none;height:94%;right:-12px;bottom:0;filter:none;animation:none;overflow:visible}
+.gm-corgi .animate-pet-cheer{animation:gm-pet-hop 1.4s ease-in-out infinite;transform-origin:53% 87%}
