@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build GRIND MODE Android PNG launcher icons and splash from the supplied skull SVG.
+"""Build JACKED Android PNG launcher icons and splash from the supplied skull SVG.
 The Android 26+ adaptive icon also has a source-controlled vector fallback.
 """
 import io
@@ -29,4 +29,4 @@ splash=Image.new('RGBA',(768,768),(8,9,13,255))
 png=cairosvg.svg2png(url=str(src),output_width=232,output_height=328)
 splash.alpha_composite(Image.open(io.BytesIO(png)).convert('RGBA'),(268,218))
 splash.save(base/'drawable/splash.png')
-print('GRIND MODE native icons and splash generated')
+print('JACKED native icons and splash generated')
