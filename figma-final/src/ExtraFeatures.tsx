@@ -1,12 +1,13 @@
 import {useEffect,useState} from 'react'
 import {type Data, loadData,saveData} from './extra-data'
-import {Workouts,Macros,BodyProgress} from './FitnessTools'
-import {Habits,Finances} from './HabitFinance'
+import {Workouts,Macros} from './FitnessTools'
+import {Habits} from './HabitFinance'
 import {GoalSkills} from './GoalSkills'
-import {Insights,Shadow} from './InsightsShadow'
+import {Insights} from './InsightsShadow'
+import {FriendProgress} from './FriendProgress'
 import {Settings} from './MoreSettings'
 
-export type ToolPage='workouts'|'macros'|'body'|'habits'|'insights'|'finance'|'shadow'|'settings'|'goals'
+export type ToolPage='workouts'|'macros'|'habits'|'insights'|'settings'|'goals'|'friends'
 export type BaseEntry={id:string;kind:'weight'|'diet'|'gym'|'water';date:string;value:number;name?:string}
 export type ToolProps={data:Data;setData:React.Dispatch<React.SetStateAction<Data>>;entries:BaseEntry[]}
 export const panel='rounded-[20px] border border-card-line bg-card p-4 sm:p-6'
@@ -23,12 +24,10 @@ export default function ExtraFeatures({page,entries,onLogCalories}:{page:ToolPag
   {error&&<p role="alert" className="mb-4 rounded-lg border border-[#ff5a77] bg-[#2d141d] p-3 text-sm text-[#ffc1cc]">{error}</p>}
   {page==='workouts'&&<Workouts data={data} setData={setData}/>}
   {page==='macros'&&<Macros data={data} setData={setData} onLogCalories={onLogCalories}/>}
-  {page==='body'&&<BodyProgress data={data} setData={setData}/>}
   {page==='habits'&&<Habits data={data} setData={setData}/>}
-  {page==='finance'&&<Finances data={data} setData={setData}/>}
   {page==='goals'&&<GoalSkills data={data} setData={setData}/>}
   {page==='insights'&&<Insights data={data} entries={entries}/>}
-  {page==='shadow'&&<Shadow data={data} entries={entries}/>}
+  {page==='friends'&&<FriendProgress data={data} entries={entries}/>}
   {page==='settings'&&<Settings data={data} setData={setData}/>}
  </div>
 }
