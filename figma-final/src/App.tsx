@@ -4,6 +4,7 @@ import { WellnessOverview, ScaleCard } from './WellnessHub'
 import Intro from './Intro'
 import { CreatorPage } from './JackedSections'
 import type { ToolPage } from './ExtraFeatures'
+import {getCloudConfig} from './pods-data'
 import './intro.css'
 
 const ExtraFeatures=lazy(()=>import('./ExtraFeatures'))
@@ -203,6 +204,18 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem(storageKey, JSON.stringify(entries)) } catch { /* leave data in memory */ }
   }, [entries])
+  // Keep previously approved Friend Pods updated when a workout, meal or
+  // habit changes on any screen. The Supabase bundle loads only after an
+  // explicit Pod consent exists; the rest of JACKED stays fully offline.
+  useEffect(() => {
+    if (page === 'friends' || !getCloudConfig() || !localStorage.getItem('jacked-friend-pods-consent-v1')) return
+    let cancelled = false
+    let stop: undefined | (() => void)
+    void import('./pods-background-sync').then(({startForegroundPodSync}) => {
+      if (!cancelled) stop = startForegroundPodSync(() => entries)
+    }).catch(() => {})
+    return () => { cancelled = true; stop?.() }
+  }, [entries, page])
   useEffect(() => {
     const midnight = offset(1)
     midnight.setHours(0, 0, 0, 0)
