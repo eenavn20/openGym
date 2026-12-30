@@ -74,7 +74,7 @@ import { useRoutineLinks } from './components/RoutineShare.jsx'
 import Login from './views/Login.jsx'
 import MobileOnboarding from './views/MobileOnboarding.jsx'
 import PermissionSteps from './views/PermissionSteps.jsx'
-import { GrindHome, GrindWater, GrindLog, GrindInsights, GrindHabits, GrindFuel } from './views/Grind.jsx'
+import { GrindHome, GrindWeight, GrindWater, GrindLog, GrindInsights, GrindHabits, GrindFuel } from './views/Grind.jsx'
 import { tintCss } from './lib/streak-icons.js'
 import Plan from './views/Plan.jsx'
 import Workout from './views/Workout.jsx'
@@ -403,7 +403,8 @@ function Shell() {
   const view = l => (!authed ? <Login /> : needsMobileOnboarding ? <MobileOnboarding /> : permSteps ? <PermissionSteps /> : (
     <Routes location={l}>
       <Route path="/home" element={<GrindHome />} />
-      <Route path="/water" element={<GrindWater />} />
+      <Route path="/weight" element={<GrindWeight />} />
+          <Route path="/water" element={<GrindWater />} />
       <Route path="/log" element={<GrindLog />} />
       <Route path="/insights" element={<GrindInsights />} />
       <Route path="/habits" element={<GrindHabits />} />
