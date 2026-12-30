@@ -1,6 +1,11 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { HydrationTank, StreakPet } from './TrackerArt'
 import { WellnessOverview, ScaleCard } from './WellnessHub'
+import Intro from './Intro'
+import type { ToolPage } from './ExtraFeatures'
+import './intro.css'
+
+const ExtraFeatures=lazy(()=>import('./ExtraFeatures'))
 
 const paths = {
   grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -18,6 +23,12 @@ const paths = {
   check: 'm5 12 4 4L19 6',
   close: 'm6 6 12 12 M18 6 6 18',
   clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z M12 6v6l4 2',
+  chart: 'M3 3v18h18 M8 17V9 M12 17V6 M16 17v-4 M20 17V4',
+  camera: 'M4 7h3l2-3h6l2 3h3v13H4z M12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
+  target: 'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z M12 6v12 M6 12h12',
+  wallet: 'M3 5h16v15H3z M3 8h18v9h-8a4 4 0 0 1 0-9h8 M17 12h1',
+  sparkles: 'M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2Z',
+  settings: 'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
 }
 type IconName = keyof typeof paths
 function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
@@ -31,7 +42,7 @@ const trackers = [
   { id: 'water', label: 'Hydration', icon: 'water', color: 'bg-water-deep/60 text-water-blue', unit: 'L', action: 'Log water' },
 ] as const
 type Kind = typeof trackers[number]['id']
-type Page = 'overview' | 'wellness' | Kind
+type Page = 'overview' | 'wellness' | Kind | ToolPage
 type Entry = { id: string; kind: Kind; date: string; value: number; name?: string }
 const goals = { diet: 3500, water: 3000 }
 const dateLabel = (date: Date, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', options).format(date)
@@ -225,6 +236,17 @@ export default function App() {
   const hydrationPanel = <Hydration water={water} add={ml => save('water', ml)} />
   const activity = [...entries].reverse().sort((a, b) => b.date.localeCompare(a.date)).filter(e => page === 'overview' || e.kind === page)
   const nav = [{ id: 'overview' as const, label: 'Overview', icon: 'grid' as const }, ...trackers, { id: 'wellness' as const, label: 'Wellness', icon: 'heart' as const }]
+  const toolsNav = [
+    {id:'workouts' as const,label:'Workouts',icon:'gym' as const},
+    {id:'macros' as const,label:'Macros',icon:'food' as const},
+    {id:'body' as const,label:'Body & Photos',icon:'camera' as const},
+    {id:'habits' as const,label:'Habits',icon:'target' as const},
+    {id:'insights' as const,label:'Insights',icon:'chart' as const},
+    {id:'finance' as const,label:'Finances',icon:'wallet' as const},
+    {id:'shadow' as const,label:'Shadow AI',icon:'sparkles' as const},
+    {id:'settings' as const,label:'Settings & Backup',icon:'settings' as const},
+  ]
+  const activeTool=toolsNav.find(t=>t.id===page)
   const waterPercent = Math.min(100, Math.floor(water / goals.water * 100))
   function save(kind: Kind, value: number, name?: string) {
     const id = crypto.randomUUID()
@@ -247,20 +269,24 @@ export default function App() {
     })
     setNotice('Weight imported from ' + source)
   }
-  return <div className="min-h-screen lg:grid lg:grid-cols-[218px_minmax(0,1fr)]">
-    <aside className="border-b border-card-line bg-elevated lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-r lg:border-b-0">
+  return <div className="min-h-screen lg:grid lg:grid-cols-[218px_minmax(0,1fr)]"><Intro/>
+    <aside className="border-b border-card-line bg-elevated lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0">
       <div className="flex items-center gap-2.5 px-5 pt-5 pb-4 lg:px-6 lg:pt-8 lg:pb-12"><span className="grid size-10 shrink-0 place-items-center rounded-[11px] border border-strong bg-[#26141e] text-ink">{logoFailed ? <span aria-hidden="true" className="text-sm font-extrabold">GM</span> : <img alt="" src="/grind-mode.svg" width="29" height="29" onError={() => setLogoFailed(true)} />}</span><span className="text-[19px] leading-none font-extrabold tracking-[-.045em] uppercase">Grind <span className="text-accent-text">Mode</span></span></div>
       <p className={`mb-2 hidden px-7 text-sm font-bold tracking-[.12em] uppercase lg:block ${muted}`}>Workspace</p>
-      <nav aria-label="Fitness tracker" className="flex flex-wrap gap-1 px-3 pb-3 lg:grid lg:gap-2 lg:px-4">
-        {nav.map(n => <button type="button" key={n.id} aria-current={page === n.id ? 'page' : undefined} onClick={() => { setPage(n.id); window.scrollTo(0, 0) }} className={`flex min-h-11 items-center gap-2 rounded-[9px] border px-2.5 text-left text-sm font-semibold sm:px-3 lg:gap-3 ${page === n.id ? 'border-strong bg-[#291522] text-[#ff92a4]' : `border-transparent ${muted} hover:bg-surface hover:text-ink`}`}><Icon name={n.icon} size={18} />{n.label}</button>)}
+      <nav aria-label="Fitness tracker" className="gm-tools-nav flex gap-1 overflow-x-auto px-3 pb-3 lg:grid lg:overflow-visible lg:gap-2 lg:px-4">
+        {nav.map(n => <button type="button" key={n.id} aria-current={page === n.id ? 'page' : undefined} onClick={() => { setPage(n.id); window.scrollTo(0, 0) }} className={`flex shrink-0 min-h-11 items-center gap-2 rounded-[9px] border px-2.5 text-left text-sm font-semibold sm:px-3 lg:gap-3 ${page === n.id ? 'border-strong bg-[#291522] text-[#ff92a4]' : `border-transparent ${muted} hover:bg-surface hover:text-ink`}`}><Icon name={n.icon} size={18} />{n.label}</button>)}
+      </nav>
+      <p className="mb-2 hidden px-7 pt-4 text-sm font-bold uppercase tracking-[.12em] text-secondary lg:block">More tools</p>
+      <nav aria-label="Growth tools" className="gm-tools-nav flex gap-1 overflow-x-auto px-3 pb-3 lg:grid lg:gap-2 lg:px-4">
+        {toolsNav.map(n=><button type="button" key={n.id} aria-current={page===n.id?'page':undefined} onClick={()=>{setPage(n.id);window.scrollTo(0,0)}} className={`flex min-h-11 shrink-0 items-center gap-2 rounded-[9px] border px-2.5 text-left text-sm font-semibold sm:px-3 lg:gap-3 ${page===n.id?'border-strong bg-[#291522] text-[#ff92a4]':'border-transparent text-secondary hover:bg-surface hover:text-ink'}`}><Icon name={n.icon} size={18}/>{n.label}</button>)}
       </nav>
       <div className="mt-auto hidden px-5 pb-6 lg:block"><div className="flex items-center gap-3 border-t border-card-line pt-5"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-sm font-extrabold text-ink">ME</span><div><p className="text-sm font-bold">Personal space</p><p className={`text-sm ${muted}`}>Local session</p></div></div></div>
     </aside>
 
     <main className="mx-auto w-full max-w-[1480px] min-w-0 px-4 pt-6 pb-9 sm:px-7 lg:px-8 lg:pt-9 xl:px-10">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div><div className={`mb-2 flex items-center gap-2 text-sm font-semibold ${muted}`}><Icon name="calendar" size={16} />{dateLabel(new Date(), { weekday: 'long', month: 'long', day: 'numeric' })}</div><h1 className="text-[34px] leading-[1.04] font-extrabold tracking-[-.06em] sm:text-[42px]">{page === 'wellness' ? 'Wellness & Recovery' : active ? active.label : 'Today’s overview'}</h1></div>
-        {page !== 'wellness' && <button className={`${primary} text-sm`} onClick={() => setLog(active?.id ?? 'weight')}><Icon name="plus" size={19} /> {active?.action ?? 'Log activity'}</button>}
+        <div><div className={`mb-2 flex items-center gap-2 text-sm font-semibold ${muted}`}><Icon name="calendar" size={16} />{dateLabel(new Date(), { weekday: 'long', month: 'long', day: 'numeric' })}</div><h1 className="text-[34px] leading-[1.04] font-extrabold tracking-[-.06em] sm:text-[42px]">{page === 'wellness' ? 'Wellness & Recovery' : activeTool ? activeTool.label : active ? active.label : 'Today’s overview'}</h1></div>
+        {!activeTool && page !== 'wellness' && <button className={`${primary} text-sm`} onClick={() => setLog(active?.id ?? 'weight')}><Icon name="plus" size={19} /> {active?.action ?? 'Log activity'}</button>}
       </header>
 
       {page === 'overview' && <>
@@ -284,6 +310,7 @@ export default function App() {
       {page === 'weight' && <div className="mt-5 max-w-3xl"><ScaleCard onWeightSync={syncWeight} /></div>}
       {page === 'gym' && <div className="max-w-3xl">{gymPanel}</div>}
       {page === 'wellness' && <WellnessOverview entries={entries} water={water} calories={calories} onWeightSync={syncWeight} />}
+      {activeTool && <Suspense fallback={<div role="status" className="rounded-xl border border-card-line bg-card p-6 text-sm text-secondary">Opening {activeTool.label}…</div>}><ExtraFeatures page={page as ToolPage} entries={entries} onLogCalories={(name,kcal)=>save('diet',kcal,name)}/></Suspense>}
       {page === 'water' && <div className="max-w-lg">{hydrationPanel}</div>}
       {page === 'diet' && <section className={`${panel} max-w-3xl p-6`}>
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-extrabold tracking-tight">Today’s nutrition</h2><p className={`mt-1 text-sm ${muted}`}>{notes.diet}</p></div><p><strong className="text-4xl font-extrabold tracking-tight">{values.diet}</strong> <span className={`text-sm font-semibold ${muted}`}>kcal</span></p></div>
@@ -291,7 +318,7 @@ export default function App() {
         <div aria-live="polite" className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm"><p className={`font-bold ${caloriesLeft === 0 ? 'text-[#a7e9c1]' : calorieNearGoal ? 'text-brand-light' : 'text-ink'}`}>{calorieNearGoal ? `Almost there — ${calorieStatus}` : calorieStatus}</p><span className={muted}>{caloriePercent}% of daily goal</span></div>
       </section>}
 
-      {page !== 'wellness' && <section className={`${panel} mt-5 p-5 sm:p-6 ${page === 'overview' ? '' : 'max-w-3xl'}`}>
+      {!activeTool && page !== 'wellness' && <section className={`${panel} mt-5 p-5 sm:p-6 ${page === 'overview' ? '' : 'max-w-3xl'}`}>
         <div className="mb-2 flex items-center justify-between gap-3"><h2 className="text-[19px] font-bold tracking-[-.025em]">{page === 'overview' ? 'Recent activity' : 'Log history'}</h2><button className={`${secondary} text-sm`} onClick={() => setLog(active?.id ?? 'weight')}><Icon name="plus" size={16} /> Add entry</button></div>
         {activity.length ? <ul className="divide-y divide-card-line">{(page === 'overview' ? activity.slice(0, 4) : activity).map(e => {
           const t = trackers.find(item => item.id === e.kind)!
