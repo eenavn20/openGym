@@ -173,6 +173,11 @@ export function ScaleCard({onWeightSync}: {onWeightSync:WeightImport}){
   const [state,setState]=useState('disconnected')
   const [error,setError]=useState('')
   const [candidate,setCandidate]=useState<Reading|null>(null)
+  const [live,setLive]=useState<{kg:number;phase:'weighing'|'stable'}|null>(null)
+  const [received,setReceived]=useState(0)
+  const [valid,setValid]=useState(0)
+  const [lastHex,setLastHex]=useState('')
+  const [diagnostics,setDiagnostics]=useState(false)
   const [saved,setSaved]=useState('')
   const tracker=useRef(new StableScaleReading())
   const listeners=useRef<Listener[]>([])
@@ -187,13 +192,21 @@ export function ScaleCard({onWeightSync}: {onWeightSync:WeightImport}){
       const b=await cult.addListener('scaleStatus',(e:{state:string;code?:number})=>{
         if(cancelled)return
         setState(e.state)
+        if(e.state==='connecting'||e.state==='disconnected'){setLive(null)}
         if(/error|failed|missing|unavailable|not-detected/.test(e.state))setError('Scale protocol issue: '+e.state+'. Check that this is the standard Cult scale.')
       })
       const c=await cult.addListener('scaleFrame',(e:{hex:string})=>{
         if(cancelled)return
+        setReceived(count=>count+1)
+        setLastHex(e.hex)
         const frame=decodeCultFrame(e.hex)
+        if(!frame)return
+        setValid(count=>count+1)
+        setLive({kg:frame.kg,phase:frame.phase})
+        // A new weigh-in must never leave a previous candidate available to save.
+        setCandidate(old=>old && Math.abs(old.kg-frame.kg)<=.05 ? old : null)
         const stable=tracker.current.ingest(frame,Date.now())
-        if(stable)setCandidate({kg:stable.kg,bpm:stable.bpm,impedance:stable.impedance})
+        if(stable)setCandidate({kg:stable.kg,bpm:null,impedance:null})
       })
       listeners.current=[a,b,c]
       if(cancelled)listeners.current.forEach(h=>{void h.remove()})
@@ -202,11 +215,11 @@ export function ScaleCard({onWeightSync}: {onWeightSync:WeightImport}){
     return ()=>{cancelled=true;listeners.current.forEach(h=>{void h.remove()});void cult.disconnect().catch(()=>{})}
   },[])
   const scan=async()=>{
-    setError('');setDevices([]);setCandidate(null);setSaved('');tracker.current.reset()
+    setError('');setDevices([]);setCandidate(null);setLive(null);setSaved('');setReceived(0);setValid(0);setLastHex('');tracker.current.reset()
     try{await cult.scan();setState('scanning')}catch(e){setError(String(e instanceof Error?e.message:e))}
   }
   const connect=async(id:string)=>{
-    setError('');setCandidate(null);tracker.current.reset()
+    setError('');setCandidate(null);setLive(null);setSaved('');setReceived(0);setValid(0);setLastHex('');tracker.current.reset()
     try{await cult.connect({id});setState('connecting')}catch(e){setError(String(e instanceof Error?e.message:e))}
   }
   const store=()=>{
@@ -224,8 +237,23 @@ export function ScaleCard({onWeightSync}: {onWeightSync:WeightImport}){
     </div>
     {!isNative()&&<p className="mt-2 text-sm text-secondary">Bluetooth connection requires the installed GRIND MODE Android APK.</p>}
     <div className="mt-3 space-y-2">{devices.map(d=><button key={d.id} type="button" onClick={()=>void connect(d.id)} className="flex w-full items-center justify-between gap-3 rounded-lg border border-line bg-elevated p-3 text-left text-sm hover:border-brand-light"><span>{d.name} <small className="block text-secondary">Tap to connect</small></span><span className="text-muted">{d.rssi} dBm</span></button>)}</div>
-    {state==='ready'&&<p className="mt-3 text-sm text-secondary">Connected. Step on the scale with bare, dry feet and stand still. A stable reading will appear here for review.</p>}
-    {candidate&&<div className="mt-4 rounded-xl border border-brand/50 bg-[#2b1722] p-4"><p className="text-xs text-[#ffacba]">Stable reading · confirm it's yours</p><strong className="mt-2 block text-3xl font-extrabold">{candidate.kg.toFixed(2)} kg</strong>{candidate.bpm&&<p className="text-sm text-secondary">Pulse: {candidate.bpm} bpm (unverified)</p>}<button type="button" className={accent+' mt-3'} onClick={store}>Save this weigh-in</button></div>}
+    {(state==='ready'||live!==null) && <div className="mt-4 rounded-xl border border-brand/40 bg-[#24131e] p-5" aria-label="Live weight reading" aria-live="polite">
+      <div className="flex flex-wrap justify-between items-center gap-2">
+        <p className="text-xs font-extrabold uppercase tracking-[.13em] text-[#ff90a9]">Live Weight</p>
+        <span className="text-xs font-semibold text-[#ffd3dd]">{live?.phase==='weighing'?'Measuring…':live?.phase==='stable'?'Reading settled':'Waiting for scale…'}</span>
+      </div>
+      <div className="mt-2 flex items-baseline gap-2"><strong className="text-[48px] leading-tight font-extrabold tracking-[-.05em] tabular-nums">{live ? live.kg.toFixed(2) : '—'}</strong><span className="text-lg font-bold text-secondary">kg</span></div>
+      <p className="mt-2 text-sm leading-6 text-secondary">{live?'Live data from your cult scale. Stand still to lock a measurement.':'Step onto the scale with bare, dry feet. The weight should update as you move.'}</p>
+    </div>}
+    {candidate&&<div className="mt-4 rounded-xl border border-brand/50 bg-[#2b1722] p-4"><p className="text-xs text-[#ffacba]">Weight settled · confirm it's yours</p><strong className="mt-2 block text-3xl font-extrabold">{candidate.kg.toFixed(2)} kg</strong><button type="button" className={accent+' mt-3'} onClick={store}>Save this weigh-in</button></div>}
+    {(state==='ready'||received>0)&&<div className="mt-3 text-xs text-secondary">
+      <button type="button" className="min-h-11 text-[#ff93a8] font-semibold underline underline-offset-4" onClick={()=>setDiagnostics(x=>!x)} aria-expanded={diagnostics}>{diagnostics?'Hide':'Show'} connection diagnostics</button>
+      {diagnostics&&<div className="mt-1 rounded-lg bg-elevated p-3 space-y-1">
+        <p>Bluetooth status: {state} · Frames received: {received} · Valid weight frames: {valid}</p>
+        <p>Last frame: <code className="break-all">{lastHex||'None yet'}</code></p>
+        <p>{received===0?'If the scale shows weight but no frames arrive, check the notification subscription or try reconnecting.':'If frames arrive without a weight, the packet format may differ for this scale batch.'}</p>
+      </div>}
+    </div>}
     {saved&&<p role="status" className="mt-3 text-sm text-[#9ee6c0]">{saved}</p>}
     {error&&<p role="alert" className="mt-3 text-sm text-[#ff9bb0]">{error}</p>}
     <p className="mt-4 text-xs leading-5 text-muted">Unofficial BLE integration. Local, foreground-only scanning. Weight is saved only after your confirmation. Body-fat and muscle estimates are not imported until validated on your device.</p>
