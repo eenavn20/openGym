@@ -1,0 +1,41 @@
+name: Publish custom openGym APK download
+
+on:
+  push:
+    branches:
+      - custom/fitness-tracker-apk
+    paths:
+      - .github/workflows/publish-custom-apk.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN_ID: '52742476518'
+    steps:
+      - name: Download verified APK artifact from successful Android build
+        run: |
+          mkdir -p downloaded release
+          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name openGym-custom-APK --dir downloaded
+          find downloaded -maxdepth 3 -type f
+          apk="$(find downloaded -type f -name '*.apk' | head -n 1)"
+          test -n "$apk"
+          test -s "$apk"
+          cp "$apk" release/openGym-custom-2027.apk
+          sha256sum release/openGym-custom-2027.apk
+      - name: Publish public GitHub Release for direct APK download
+        run: |
+          gh release create openGym-custom-2027 release/openGym-custom-2027.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "openGym Custom 2027 - Android APK (test build)" \
+            --notes "Customised openGym fitness tracking with gym attendance button, nutrition and meal logging, hydration, and configurable daily habits. Preserves upstream branding and workout features. This is a debug-signed experimental APK; the CI compilation succeeded but physical Android device testing is still required. Only install APKs you trust." \
+            --prerelease \
+            --latest=false \
+            --target "$GITHUB_SHA"
