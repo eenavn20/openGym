@@ -36,7 +36,7 @@ export function GoalSkills({data,setData}:Props){
   <section className={panel}><h2 className="text-xl font-extrabold">2027 goals & milestones</h2><p className="mt-1 text-sm text-secondary">Set your own fitness, learning, savings and personal growth milestones. Progress is recorded locally.</p>
    <form className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-[1.4fr_1fr_150px_auto] sm:items-end" onSubmit={startGoal}>
     <label className={label+' col-span-2 sm:col-span-1'}>Goal name<input className={field} maxLength={100} required placeholder="Build a consistent workout routine" value={title} onChange={e=>setTitle(e.target.value)}/></label>
-    <label className={label}>Category<select className={field} value={category} onChange={e=>setCategory(e.target.value)}>{['Personal growth','Fitness','Skills','Career','Finance'].map(x=><option key={x}>{x}</option>)}</select></label>
+    <label className={label}>Category<select className={field} value={category} onChange={e=>setCategory(e.target.value)}>{['Personal growth','Fitness','Skills','Career'].map(x=><option key={x}>{x}</option>)}</select></label>
     <label className={label}>Target date<input aria-label="Goal target date" className={field} type="date" value={due} onChange={e=>setDue(e.target.value)}/></label>
     <button className={primary+' col-span-2 sm:col-span-1'}>Add goal</button>
    </form>
