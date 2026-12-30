@@ -23,7 +23,16 @@ export function normalizeConfig(url:string,key:string):PodCloudConfig{
     !/^[a-z0-9-]+\.supabase\.co$/i.test(parsed.hostname) || (parsed.pathname!=='/'&&parsed.pathname!==''))
     throw Error('Enter a valid Supabase project URL ending in .supabase.co')
  const cleanKey=key.trim()
- if(cleanKey.length<24||/service_role|sb_secret_/i.test(cleanKey))throw Error('Use only the public publishable or legacy anon key, never a service-role/secret key')
+ if(cleanKey.length<24||/service_role|sb_secret_/i.test(cleanKey)||cleanKey.startsWith('sb_')&&!cleanKey.startsWith('sb_publishable_'))
+  throw Error('Use only the public publishable or legacy anon key, never a service-role/secret key')
+ if(cleanKey.includes('.')){
+  // Legacy Supabase keys are JWTs; reject a service_role JWT even though its
+  // human-readable key does not contain the words service_role.
+  try{
+   const jwtPayload=JSON.parse(atob(cleanKey.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))
+   if(jwtPayload.role!=='anon')throw Error('privileged role')
+  }catch{throw Error('Use the legacy anon JWT, not a service-role or invalid JWT')}
+ }
  return {url:parsed.origin,key:cleanKey}
 }
 export function getCloudConfig():PodCloudConfig|null{
@@ -39,20 +48,20 @@ export function saveCloudConfig(config:PodCloudConfig|null):void {
  if(config)localStorage.setItem(configKey,JSON.stringify(config))
  else localStorage.removeItem(configKey)
 }
-export function savedConsent(userId:string,podId:string):{flags:PodFlags;active:boolean}{
- try{const raw=JSON.parse(localStorage.getItem(sharingKey)||'{}');const r=raw[userId+':'+podId]
+export function savedConsent(userId:string,podId:string,joinedAt:string):{flags:PodFlags;active:boolean}{
+ try{const raw=JSON.parse(localStorage.getItem(sharingKey)||'{}');const r=raw[userId+':'+podId+':'+joinedAt]
   if(!r||typeof r!=='object')return {flags:{...emptyFlags},active:false}
   return {flags:{...emptyFlags,...r.flags},active:r.active===true}
  }catch{return {flags:{...emptyFlags},active:false}}
 }
-export function saveConsent(userId:string,podId:string,value:{flags:PodFlags;active:boolean}){
+export function saveConsent(userId:string,podId:string,joinedAt:string,value:{flags:PodFlags;active:boolean}){
  let root:Record<string,unknown>={}
  try{root=JSON.parse(localStorage.getItem(sharingKey)||'{}')}catch{}
- root[userId+':'+podId]=value
+ root[userId+':'+podId+':'+joinedAt]=value
  localStorage.setItem(sharingKey,JSON.stringify(root))
 }
-export function clearConsent(userId:string,podId:string){
- try{const root=JSON.parse(localStorage.getItem(sharingKey)||'{}');delete root[userId+':'+podId];localStorage.setItem(sharingKey,JSON.stringify(root))}catch{}
+export function clearConsent(userId:string,podId:string,joinedAt:string){
+ try{const root=JSON.parse(localStorage.getItem(sharingKey)||'{}');delete root[userId+':'+podId+':'+joinedAt];localStorage.setItem(sharingKey,JSON.stringify(root))}catch{}
 }
 function dateRange(today:Date,n=30):Set<string> {
  const s=new Set<string>()
