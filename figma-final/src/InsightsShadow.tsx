@@ -58,7 +58,7 @@ function localReply(input:string,d:Data,entries:BaseEntry[]):string{
  if(/habit|streak|discipline|routine/.test(text))return `You recorded ${week.checked} habit check-ins this week. Focus on one small, repeatable action today. A missed day isn't a reason to overtrain or give up.`
  if(/sleep|recover|rest|tired/.test(text))return 'Open Wellness to connect Health Connect or log last night’s sleep. Make sleep regular and allow recovery between hard sessions. I cannot diagnose fatigue.'
  if(/money|loan|saving|expense/.test(text))return 'You can log expenses, payments and budget goals under Finances. I do not have bank data. Review your monthly cashflow before planning repayments.'
- return `I'm Shadow, your offline GRIND MODE guide. Your week has ${week.workouts} workout(s), ${week.meals} macro meal(s), and ${week.checked} habit check-ins. Ask me about weight, meals, sleep, workouts, habits or budgeting. For a Gemini response, configure your own secure Gemini proxy in Settings.`
+ return `I'm Shadow, your offline JACKED guide. Your week has ${week.workouts} workout(s), ${week.meals} macro meal(s), and ${week.checked} habit check-ins. Ask me about weight, meals, sleep, workouts, habits or budgeting. For a Gemini response, configure your own secure Gemini proxy in Settings.`
 }
 export function Shadow({data,entries}:Props){
  const [chat,setChat]=useState<Chat[]>(loadChat)
@@ -92,7 +92,7 @@ export function Shadow({data,entries}:Props){
  }
  return <div className="space-y-5">
   <section className={panel}>
-   <p className="text-xs font-extrabold tracking-[.13em] uppercase text-accent-text">GRIND MODE Assistant</p>
+   <p className="text-xs font-extrabold tracking-[.13em] uppercase text-accent-text">JACKED Assistant</p>
    <div className="mt-2 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-[30px] font-extrabold tracking-tight">SHADOW AI</h2><p className="mt-1 max-w-xl text-sm text-secondary">Your personal training and discipline guide. Offline summaries work without internet; Gemini requires a private proxy.</p></div>
     <select aria-label="Shadow response mode" className={field+' max-w-[190px]'} value={mode} onChange={e=>setMode(e.target.value as 'offline'|'gemini')}><option value="offline">Offline guide</option><option value="gemini">Gemini (opt-in)</option></select></div>
    <div className="mt-5 flex h-[340px] flex-col gap-3 overflow-y-auto rounded-xl border border-card-line bg-elevated p-3" aria-label="Shadow conversation">
