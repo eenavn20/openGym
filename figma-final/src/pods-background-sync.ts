@@ -25,11 +25,14 @@ export function startForegroundPodSync(entries:()=>BaseEntry[]):()=>void{
    if(podsErr||!Array.isArray(raw)||stopped)return
    for(const pod of raw as PodListItem[]){
     if(stopped||pod.myStatus!=='active')continue
-    const permission=savedConsent(user.id,pod.id)
-    if(!permission.active||!Object.values(permission.flags).some(Boolean))continue
-    // Recheck membership, which could have been revoked since last foreground run.
+    // Recheck membership before using saved consent; a friend who was removed
+    // and re-accepted must NOT inherit permissions from a previous membership.
     const {data:dash,error:dashErr}=await client.rpc('jacked_pod_dashboard',{p_pod_id:pod.id})
     if(dashErr||!dash||(dash as PodData).myStatus!=='active')continue
+    const joinedAt=(dash as PodData).members.find(m=>m.userId===user.id)?.joinedAt||''
+    if(!joinedAt)continue
+    const permission=savedConsent(user.id,pod.id,joinedAt)
+    if(!permission.active||!Object.values(permission.flags).some(Boolean))continue
     await client.rpc('jacked_publish_progress',{
      p_pod_id:pod.id,
      p_flags:permission.flags,
