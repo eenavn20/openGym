@@ -1,0 +1,39 @@
+name: Publish GRIND MODE v2 direct APK download
+
+on:
+  push:
+    branches:
+      - custom/grind-mode-v2
+    paths:
+      - .github/workflows/publish-grind-mode-v2.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN_ID: '52751943263'
+    steps:
+      - name: Retrieve APK built successfully from GRIND MODE source
+        run: |
+          mkdir -p downloaded release
+          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name openGym-custom-APK --dir downloaded
+          apk="$(find downloaded -type f -name '*.apk' | head -n 1)"
+          test -n "$apk" && test -s "$apk"
+          cp "$apk" release/GRIND-MODE-v2.apk
+          sha256sum release/GRIND-MODE-v2.apk
+      - name: Publish GitHub Release for direct phone install
+        run: |
+          gh release create grind-mode-v2-preview release/GRIND-MODE-v2.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "GRIND MODE v2 — Android test APK" \
+            --notes "PDF-inspired GRIND MODE customisation of openGym with original skull logo, animated hydration bottle, responsive Shadow streak pet, day-by-day workout history, monthly muscle-balance analysis, nutrition and discipline tracking. All tracking remains local-first and the previous openGym workout engine stays available. No separate Exercises tab. This debug-signed Android test build is not yet tested on physical devices. Licensed and distributed as a derivative of AGPL-3.0-or-later openGym; source is on custom/grind-mode-v2. Install alongside older test builds. Export/import data when moving to the new app." \
+            --prerelease \
+            --latest=false \
+            --target "$GITHUB_SHA"
