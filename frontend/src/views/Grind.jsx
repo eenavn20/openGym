@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
@@ -66,35 +67,80 @@ function Header({eyebrow='GRIND MODE',title,sub,right}) {
 }
 function Meter({value,max,red=true}) {return <div className={'gm-meter '+(red?'':'blue')} role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.min(value,max)}><span style={{width:pct(value,max)+'%'}} /></div>}
 function Ring({value,max,label}) {return <div className="gm-ring" style={{'--progress':pct(value,max)+'%'}}><div><strong>{Math.round(pct(value,max))}%</strong>{label&&<small>{label}</small>}</div></div>}
-function StreakPet({mood}) {
-  const joy=mood==='celebrate'||mood==='happy'
-  return <svg className={'gm-pet gm-mood-'+mood} viewBox="0 0 180 165" role="img" aria-label={'Shadow, your streak companion, feels '+mood}>
-    <defs><radialGradient id="gm-fur"><stop stopColor="#50515a"/><stop offset=".65" stopColor="#25232b"/><stop offset="1" stopColor="#111116"/></radialGradient>
-    <linearGradient id="gm-ear" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ec2644"/><stop offset="1" stopColor="#4b0f26"/></linearGradient></defs>
-    <ellipse cx="91" cy="147" rx="62" ry="13" fill="#070708" opacity=".6"/>
-    <path d="M28 113 Q0 78 29 64 L52 83" fill="none" stroke="#25232b" strokeWidth="19" strokeLinecap="round" className="gm-tail"/>
-    <ellipse cx="95" cy="120" rx="53" ry="43" fill="url(#gm-fur)" stroke="#56505a" strokeWidth="2"/>
-    <path d="M50 69 L38 12 Q56 22 74 33 L95 16 Q122 22 137 56 L151 24 L157 82" fill="#17171d" stroke="#5a434f" strokeWidth="4" strokeLinejoin="round"/>
-    <path d="M51 53 L46 31 L70 45" fill="url(#gm-ear)"/><path d="M131 53 L149 38 L148 66" fill="url(#gm-ear)"/>
-    <ellipse cx="99" cy="81" rx="55" ry="49" fill="url(#gm-fur)" stroke="#53505a" strokeWidth="2"/>
-    <path d="M66 82 Q81 68 92 78 M111 80 Q125 70 138 77" stroke="#1b1017" strokeWidth="7" fill="none" strokeLinecap="round"/>
-    <ellipse cx="79" cy="84" rx={joy?9:8} ry={joy?10:8} fill={joy?'#f76e89':'#ef304d'}/>
-    <ellipse cx="125" cy="84" rx={joy?9:8} ry={joy?10:8} fill={joy?'#f76e89':'#ef304d'}/>
-    <circle cx="82" cy="81" r="2.5" fill="#fff" opacity=".9"/><circle cx="128" cy="81" r="2.5" fill="#fff" opacity=".9"/>
-    <ellipse cx="103" cy="109" rx="25" ry="19" fill="#403944"/><path d="M94 102 Q102 98 110 102 L104 109 Z" fill="#0d0b0d"/>
-    <path d={joy?'M91 116 Q104 127 116 115':'M93 119 Q104 115 116 119'} fill="none" stroke="#100c0e" strokeWidth="3.5" strokeLinecap="round"/>
-    <path d="M66 137 Q95 144 126 136" stroke="#b71e3b" strokeWidth="8" strokeLinecap="round"/><circle cx="97" cy="142" r="6" fill="#f0455b"/>
+function FigmaCorgi({ mood }) {
+  const id = useId()
+  const fill = (name) => `url(#${id}-${name})`
+  const happy = mood === 'celebrating'
+  const quiet = mood === 'comforting'
+  const eyeY = quiet ? 125 : 119
+  return <svg role="img" aria-label={`Ember the corgi ${happy ? 'grinning with both paws in the air' : quiet ? 'resting with droopy ears and a gentle expression' : 'perking up and looking eagerly ahead'}`} viewBox="0 0 270 292" className="gm-pet gm-corgi" preserveAspectRatio="xMidYMax meet">
+    <defs>
+      <radialGradient id={`${id}-aura`}><stop stopColor={happy ? '#e98454' : '#a76088'} stopOpacity=".52" /><stop offset="1" stopColor="#683059" stopOpacity="0" /></radialGradient>
+      <radialGradient id={`${id}-fur`} cx=".35" cy=".18" r=".9"><stop stopColor="#ffd184"/><stop offset=".33" stopColor="#ee9b46"/><stop offset=".7" stopColor="#ba5524"/><stop offset="1" stopColor="#6e3025"/></radialGradient>
+      <linearGradient id={`${id}-ear`} x1="20%" x2="80%" y2="100%"><stop stopColor="#ffbf69"/><stop offset=".55" stopColor="#de7935"/><stop offset="1" stopColor="#8a3922"/></linearGradient>
+      <radialGradient id={`${id}-inner`} cx=".56" cy=".2" r=".92"><stop stopColor="#ecaa91"/><stop offset=".55" stopColor="#bb6e61"/><stop offset="1" stopColor="#713328"/></radialGradient>
+      <radialGradient id={`${id}-cream`} cx=".37" cy=".19" r=".88"><stop stopColor="#fff9e9"/><stop offset=".56" stopColor="#f4e5ca"/><stop offset=".84" stopColor="#d8b69c"/><stop offset="1" stopColor="#aa7d70"/></radialGradient>
+      <radialGradient id={`${id}-nose`} cx=".38" cy=".22" r=".84"><stop stopColor="#8e6659"/><stop offset=".54" stopColor="#503032"/><stop offset="1" stopColor="#291b25"/></radialGradient>
+      <radialGradient id={`${id}-iris`} cx=".38" cy=".6" r=".67"><stop stopColor="#da9a51"/><stop offset=".7" stopColor="#87502f"/><stop offset="1" stopColor="#4a2726"/></radialGradient>
+    </defs>
+    <ellipse cx="142" cy="145" rx="126" ry="129" fill={fill('aura')} />
+    <g fill="none" stroke="#ffd0ac" opacity=".19">
+      <circle cx="144" cy="137" r="102" strokeDasharray="2 6" /><circle cx="144" cy="137" r="114" />
+    </g>
+    {!quiet && <g fill={happy ? '#ffdc9d' : '#ffc9a2'} opacity={happy ? 1 : .64}><path d="M45 62q2 10 11 12-9 2-11 12-2-10-11-12 9-2 11-12ZM239 53q1 8 9 10-8 2-9 10-2-8-10-10 8-2 10-10ZM245 162q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7Z"/><circle cx="59" cy="26" r="2"/><circle cx="217" cy="33" r="2.5"/></g>}
+    <ellipse cx="140" cy="271" rx={happy ? 61 : 78} ry="9" fill="#160a1a" opacity=".67" />
+    <g key={mood} className={happy ? 'animate-pet-cheer origin-[53%_87%]' : ''} transform={quiet ? 'translate(0 9)' : undefined}>
+      <path d="M180 230c25 5 39-5 42-21 2-9-3-15-7-17 0 9-9 13-18 13l-15 4Z" fill={fill('fur')} />
+      <path d="M95 215q-9 37 2 45 8 7 20 1l12-29m25 0 7 28q15 10 25-3 6-11-1-38" fill={fill('cream')} />
+      <path d="M82 212c-3-26 17-51 59-53 34 0 57 21 60 48 3 31-20 42-58 43-35 1-57-13-61-38Z" fill={fill('fur')} />
+      <path d="M110 178q11 5 31 1 16 4 31-2l-1 14 7-2-4 12 7-1-6 13 5-1q-10 27-36 30-25-1-39-27l4 1-7-13 6 1-5-13 7 1Z" fill={fill('cream')} />
+      <g transform={quiet ? 'rotate(-15 89 95)' : 'rotate(-2 89 95)'}>
+        <path d="M94 106C68 106 57 93 53 77 47 62 40 60 29 62c9-20 29-34 51-27 21 5 37 24 39 48Z" fill={fill('ear')} />
+        <path d="M92 91C70 89 65 77 61 65c-2-7-6-10-11-12 23-7 49 10 55 27Z" fill={fill('inner')} />
+        <path d="M42 51q26-19 52 1m-47 4q17-10 35-4" fill="none" stroke="#ffd09a" strokeOpacity=".66" strokeWidth="1.4" strokeLinecap="round" />
+      </g>
+      <g transform={quiet ? 'rotate(22 189 93)' : happy ? 'rotate(3 189 93)' : undefined}>
+        <path d="M164 76c4-22 17-49 36-61 14-10 27 1 31 18 9 34-5 62-29 74Z" fill={fill('ear')} />
+        <path d="M183 78c4-17 16-40 28-46 8-4 11 5 12 15 3 19-5 37-18 46Z" fill={fill('inner')} />
+        <path d="M197 24q16-13 25 0m-8-7q11 3 13 15" fill="none" stroke="#ffd09a" strokeOpacity=".67" strokeWidth="1.3" strokeLinecap="round"/>
+      </g>
+      <path d="M64 129c-1-34 19-65 48-72 10-3 23-3 31 0 19-7 38 0 54 12 19 15 28 40 24 64l7 7-7 2 5 10-9-1c-8 28-36 45-74 46-35 1-69-13-76-40l-8 1 5-11-8 1 8-10Z" fill={fill('fur')} />
+      <path d="M123 58q13-3 19-20 8 9 7 19 9-10 16-9-7 8-9 17c-2 15-4 29 0 44l12 24-38 1 5-26c2-13-7-34-12-50Z" fill={fill('cream')} />
+      <path d="M77 132c7-8 19-12 32-12 13 0 26 5 34 14 10-9 24-13 38-12 17 0 30 9 35 20l8 4-8 4 3 8-8-1c-9 21-37 36-68 37-27 1-56-11-69-33l-8 2 4-9-7 1 6-9Z" fill={fill('cream')} />
+      <path d={quiet ? 'M92 102q11 1 19-7m58 0q9 8 19 6' : happy ? 'M92 90q9-8 19-6m61 0q10-1 18 7' : 'M92 95q10-6 20-3m59-1q10-4 19 3'} fill="none" stroke="#74422f" strokeWidth="4.8" strokeLinecap="round" />
+      {[105, 178].map((x, i) => <g key={x} transform={`translate(${x} ${eyeY}) rotate(${i ? 7 : -7})`}>
+        <ellipse rx="17" ry={quiet ? 16 : 20} cy="-2" fill="#754027" />
+        <ellipse rx="15" ry={quiet ? 14 : 18} fill="#fff6e7" />
+        <ellipse cx={i ? -2 : 2} cy={happy ? 1 : 4} rx={quiet ? 9 : 11} ry={quiet ? 10 : 12} fill={fill('iris')} />
+        <ellipse cx={i ? -2 : 2} cy={happy ? 1 : 4} rx="6.1" ry="7" fill="#20151a"/>
+        <circle cx={i ? 0 : 4} cy={happy ? -3 : 0} r="3.15" fill="#fff" /><circle cx={i ? -5 : -1} cy="7" r="1.25" fill="#fff" />
+      </g>)}
+      {happy ? <>
+        <path d="M99 149c11 8 24 12 43 12 19 0 34-4 47-13-5 19-21 44-45 44-24 0-40-21-45-43Z" fill="#492229"/>
+        <path d="M124 176q19-10 38-1c-1 9-10 14-19 14-9 0-16-4-19-13Z" fill="#ed8d87"/>
+        <path d="M108 154q35 16 73-1l-6 9q-32 12-61 0Z" fill="#fff3dd"/>
+      </> : <path d={quiet ? 'M126 168q17-9 33 0' : 'M119 159q22 22 46 0'} fill="none" stroke="#674033" strokeWidth="3.4" strokeLinecap="round" />}
+      <path d="M143 149v11" stroke="#734a3b" strokeWidth="2.4" strokeLinecap="round"/>
+      <path d="M117 135c3-7 13-11 26-11 14 0 24 4 26 11 2 9-13 17-26 19-12-1-30-11-26-19Z" fill={fill('nose')} />
+      <path d="M123 133q18-9 35-3" fill="none" stroke="#bd9180" strokeWidth="1.6" strokeLinecap="round" opacity=".64" />
+      <g fill="#3b2429"><ellipse cx="127" cy="141" rx="4.5" ry="2.6"/><ellipse cx="158" cy="141" rx="4.5" ry="2.6"/></g>
+      <g fill="#9c7664" opacity=".63"><circle cx="102" cy="146" r="1.2"/><circle cx="109" cy="151" r="1.1"/><circle cx="97" cy="152" r="1"/><circle cx="179" cy="147" r="1.2"/><circle cx="174" cy="152" r="1.1"/><circle cx="185" cy="153" r="1"/></g>
+      {happy ? [false, true].map(right => <g key={String(right)} transform={right ? 'translate(220 203) rotate(24)' : 'translate(62 199) rotate(-24)'}>
+        <path d="M-18 16c-8-8-9-19-8-26 1-5 7-6 10-2-1-11 1-17 7-17 4 0 5 5 7 9 0-10 3-14 8-13 5 1 6 6 5 14 5-6 10-5 13-1 3 5 1 11-2 17 4 13-5 29-18 30-9 1-17-4-22-11Z" fill={fill('cream')} stroke="#b47456" strokeWidth="1.2"/>
+        <g fill="#986456"><ellipse cx="-2" cy="8" rx="11" ry="8"/><ellipse cx="-17" cy="-6" rx="3.2" ry="6" transform="rotate(-18 -17 -6)"/><ellipse cx="-8" cy="-14" rx="3.7" ry="6.4"/><ellipse cx="3" cy="-16" rx="3.8" ry="6.7"/><ellipse cx="14" cy="-11" rx="3.6" ry="5.7" transform="rotate(16 14 -11)"/></g>
+      </g>) : <path d="M98 205q16-10 20 9l3 23q-1 15-19 15-18 0-18-10l7-28Zm84-1q-15-9-19 10l-3 22q1 16 19 16 18 0 17-11l-7-27Z" fill={fill('cream')} stroke="#b58469" strokeWidth="1.2"/>}
+    </g>
   </svg>
 }
 function StreakCard({S,day}) {
   const info=goalData(S,day), streak=dailyStreak(S,day)
   const worked=(S.workouts||[]).some(w=>w.d===day)||S.gymAttendance?.[day]?.present
-  const mood=info.completed===info.total?'celebrate':worked?'happy':streak?'focused':'rest'
-  const caption=mood==='celebrate'?'All goals hit. Incredible work.':worked?'You showed up. Keep building.':streak?'Your consistency is growing.':'Rest counts. Start with one action.'
+  const mood=info.completed===info.total?'celebrating':worked?'celebrating':streak?'hopeful':'comforting'
+  const caption=mood==='celebrating'?'Ember is cheering you on!':mood==='hopeful'?'Ember is ready to keep your streak going.':'Ember is here for a fresh start.'
   return <div className="gm-streak-card">
-    <div className="gm-streak-copy"><div className="gm-overline">YOUR COMPANION · SHADOW</div><div className="gm-streak-number">{streak}<span>🔥</span></div>
+    <div className="gm-streak-copy"><div className="gm-overline">YOUR COMPANION · EMBER</div><div className="gm-streak-number">{streak}<span>🔥</span></div>
       <div className="gm-streak-unit">{streak===1?'day streak':'day streak'}</div><p>{caption}</p></div>
-    <StreakPet mood={mood}/>
+    <FigmaCorgi mood={mood}/>
   </div>
 }
 function WaterBottle({water,goal}) {
