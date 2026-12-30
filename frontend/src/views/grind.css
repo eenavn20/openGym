@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 /* GRIND MODE / premium dark crimson design system. The existing workout engine is unchanged. */
 :root[data-grind="true"]{
   color-scheme:dark;
@@ -150,7 +151,6 @@ html[data-grind="true"] #app{background:linear-gradient(145deg,rgba(88,7,29,.17)
 .gm-corgi .animate-pet-cheer{animation:gm-pet-hop 1.4s ease-in-out infinite;transform-origin:53% 87%}
 
 /* Figma Make desktop reference: Manrope, exact dark surfaces, desktop navigation and cards */
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 .gm-figma-layout{font-family:'Manrope',system-ui,sans-serif;background:#08090d;color:#f8f8fb;min-height:100vh;display:flex;align-items:stretch}
 .gm-figma-sidebar{width:224px;flex:0 0 224px;background:#0e1016;border-right:1px solid #24232b;position:sticky;top:0;height:100vh;padding:22px 13px;display:flex;flex-direction:column;gap:7px}
 .gm-figma-logo{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;margin-bottom:42px}.gm-figma-logo span{color:#ff6177}.gm-figma-workspace{color:#81808b;letter-spacing:.12em;font-size:10px;font-weight:800;margin:0 8px 7px}
