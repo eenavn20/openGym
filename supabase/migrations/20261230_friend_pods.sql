@@ -136,6 +136,8 @@ begin
   if auth.uid() is null or not exists(
     select 1 from public.jacked_pods where id=p_pod_id and owner_id=auth.uid()
   ) then raise exception 'Only the Pod owner may approve requests'; end if;
+  -- Serialize approval with in-flight progress publishing.
+  perform 1 from public.jacked_pods where id=p_pod_id for update;
   if p_friend_id=auth.uid() or not exists(
     select 1 from public.jacked_pod_members where pod_id=p_pod_id
       and user_id=p_friend_id and status='pending'
@@ -215,6 +217,9 @@ begin
     select 1 from public.jacked_pod_members
       where pod_id=p_pod_id and user_id=auth.uid() and status='active'
   ) then raise exception 'Only accepted members may share progress'; end if;
+  -- Hold the Pod lock until the snapshot write commits. Approval/removal
+  -- uses the same lock so stale snapshots cannot race a membership change.
+  perform 1 from public.jacked_pods where id=p_pod_id for update;
   if jsonb_typeof(p_flags) <> 'object' or jsonb_typeof(p_payload) <> 'object' or
     octet_length(p_payload::text)>6000 then raise exception 'Invalid progress payload'; end if;
 
@@ -292,6 +297,7 @@ begin
     select 1 from public.jacked_pods where id=p_pod_id and owner_id=auth.uid()
   ) then raise exception 'Only the Pod creator can remove a friend'; end if;
   if p_friend_id=auth.uid() then raise exception 'Cannot remove the owner'; end if;
+  perform 1 from public.jacked_pods where id=p_pod_id for update;
   delete from public.jacked_pod_members where pod_id=p_pod_id and user_id=p_friend_id;
   -- Also erase the owner's previous shared snapshot. A replacement friend
   -- should see no previous data before the owner grants new sharing consent.
