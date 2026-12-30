@@ -203,9 +203,9 @@ end;
 $$;
 
 create or replace function public.jacked_publish_progress(
-  p_pod_id uuid,p_flags jsonb,p_payload jsonb
-) returns void language plpgsql security definer set search_path = '' as $$
-declare v_flags jsonb;v_payload jsonb;
+  p_pod_id uuid,p_flags jsonb,p_payload jsonb,p_scope jsonb
+) returns void language plpgsql security definer set search_path = '' as $
+declare v_flags jsonb;v_payload jsonb;v_my_joined timestamptz;v_peer_user uuid;v_peer_joined timestamptz;
 begin
   if auth.uid() is null or not exists(
     select 1 from public.jacked_pod_members
@@ -213,6 +213,26 @@ begin
   ) then raise exception 'Only accepted members may share progress'; end if;
   if jsonb_typeof(p_flags) <> 'object' or jsonb_typeof(p_payload) <> 'object' or
     octet_length(p_payload::text)>6000 then raise exception 'Invalid progress payload'; end if;
+
+  -- Require the publisher to use the CURRENT accepted member pairing.
+  -- A stale upload racing an approval/removal must never expose old metrics.
+  if p_scope is null or jsonb_typeof(p_scope)<>'object'
+    then raise exception 'Current membership consent required'; end if;
+  select joined_at into v_my_joined from public.jacked_pod_members
+    where pod_id=p_pod_id and user_id=auth.uid() and status='active';
+  if nullif(p_scope->>'myJoinedAt','')::timestamptz is distinct from v_my_joined
+    then raise exception 'Membership changed. Please approve sharing again'; end if;
+  select user_id,joined_at into v_peer_user,v_peer_joined
+    from public.jacked_pod_members
+    where pod_id=p_pod_id and user_id<>auth.uid() and status='active';
+  if v_peer_user is null then
+    if p_scope->>'peerId' is not null or p_scope->>'peerJoinedAt' is not null
+      then raise exception 'Friend changed. Please approve sharing again'; end if;
+  else
+    if p_scope->>'peerId' is distinct from v_peer_user::text or
+       nullif(p_scope->>'peerJoinedAt','')::timestamptz is distinct from v_peer_joined
+      then raise exception 'Friend changed. Please approve sharing again'; end if;
+  end if;
 
   -- Server also whitelists five categories. Unapproved keys never reach shared rows.
   v_flags=jsonb_build_object(
@@ -283,7 +303,7 @@ revoke all on function public.jacked_join_pod(text) from public,anon;
 revoke all on function public.jacked_respond_to_request(uuid,uuid,boolean) from public,anon;
 revoke all on function public.jacked_list_pods() from public,anon;
 revoke all on function public.jacked_pod_dashboard(uuid) from public,anon;
-revoke all on function public.jacked_publish_progress(uuid,jsonb,jsonb) from public,anon;
+revoke all on function public.jacked_publish_progress(uuid,jsonb,jsonb,jsonb) from public,anon;
 revoke all on function public.jacked_withdraw_progress(uuid) from public,anon;
 revoke all on function public.jacked_leave_or_close_pod(uuid) from public,anon;
 revoke all on function public.jacked_remove_friend(uuid,uuid) from public,anon;
@@ -295,7 +315,7 @@ grant execute on function public.jacked_join_pod(text) to authenticated;
 grant execute on function public.jacked_respond_to_request(uuid,uuid,boolean) to authenticated;
 grant execute on function public.jacked_list_pods() to authenticated;
 grant execute on function public.jacked_pod_dashboard(uuid) to authenticated;
-grant execute on function public.jacked_publish_progress(uuid,jsonb,jsonb) to authenticated;
+grant execute on function public.jacked_publish_progress(uuid,jsonb,jsonb,jsonb) to authenticated;
 grant execute on function public.jacked_withdraw_progress(uuid) to authenticated;
 grant execute on function public.jacked_leave_or_close_pod(uuid) to authenticated;
 grant execute on function public.jacked_remove_friend(uuid,uuid) to authenticated;
