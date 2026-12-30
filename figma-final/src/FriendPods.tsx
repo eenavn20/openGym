@@ -99,7 +99,7 @@ export function FriendPods({data,entries}:{data:Data;entries:BaseEntry[]}){
  // When a sharing user reopens the Pod after logging, publish the latest selected metrics.
  useEffect(()=>{
   if(!client||!user||!dashboard||dashboard.myStatus!=='active'||!privacyReady||!membershipStamp)return
-  const state=savedConsent(user.id,dashboard.id)
+  const state=savedConsent(user.id,dashboard.id,membershipStamp)
   if(!state.active)return
   void client.rpc('jacked_publish_progress',{
     p_pod_id:dashboard.id,p_flags:state.flags,
