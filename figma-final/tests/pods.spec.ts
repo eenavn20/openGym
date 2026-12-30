@@ -16,9 +16,10 @@ async function openFriends(page:any){
 
 test('Friend Pods is added without hiding legacy offline reports, water, Ember or Creator',async({page})=>{
  await openFriends(page)
- await expect(page.getByRole('heading',{name:'Friend Pods'})).toBeVisible()
- await expect(page.getByRole('heading',{name:'Friend Progress'}).first()).toBeVisible()
+ await expect(page.getByRole('heading',{name:'Private Friend Pod'})).toBeVisible()
+ await expect(page.getByRole('button',{name:'Open cloud setup'})).toBeVisible()
  await expect(page.getByRole('heading',{name:'One-time friend report'})).toBeVisible()
+ await page.getByRole('button',{name:'Open cloud setup'}).click()
  await expect(page.getByRole('heading',{name:'Connect your private cloud'})).toBeVisible()
  await page.getByRole('navigation',{name:'Fitness tracker'}).getByRole('button',{name:'Hydration'}).click()
  await expect(page.getByRole('heading',{name:'Hydration'}).first()).toBeVisible()
@@ -27,12 +28,14 @@ test('Friend Pods is added without hiding legacy offline reports, water, Ember o
 })
 test('Connecting a public cloud without an auth account does not disclose local progress',async({page})=>{
  await openFriends(page)
+ await page.getByRole('button',{name:'Open cloud setup'}).click()
  await page.getByRole('textbox',{name:'Supabase Project URL'}).fill('https://example-pods.supabase.co')
  await page.getByRole('textbox',{name:'Public publishable key'}).fill('sb_publishable_jacked_test_only_12345678901234567890')
  await page.getByRole('button',{name:'Connect Supabase'}).click()
  await expect(page.getByRole('heading',{name:'Sign in to Friend Pods'})).toBeVisible()
  await expect(page.getByRole('heading',{name:'Create or join a Pod'})).toHaveCount(0)
  await page.reload();await openFriends(page)
+ await page.getByRole('button',{name:'Open cloud setup'}).click()
  await expect(page.getByRole('heading',{name:'Sign in to Friend Pods'})).toBeVisible()
 })
 test('Reject unsafe or secret backend configuration',()=>{
