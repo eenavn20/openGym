@@ -11,9 +11,8 @@ const menuGroups:{title:string;subtitle:string;items:Route[]}[]=[
  {title:'Training',subtitle:'Track every session and build momentum',items:[
   {id:'workouts',label:'Workout tracker',desc:'Sets, reps, strength and records',mark:'TR'},
   {id:'gym',label:'Gym check-ins & Ember',desc:'Attendance, streak and companion',mark:'GY'}]},
- {title:'Body & Nutrition',subtitle:'Your measurements and daily fuel',items:[
+ {title:'Body & Nutrition',subtitle:'Your weight and daily fuel',items:[
   {id:'weight',label:'Weight & cult scale',desc:'Live Bluetooth readings and weight charts',mark:'WT'},
-  {id:'body',label:'Body measurements & photos',desc:'Progress photos and circumference history',mark:'BD'},
   {id:'diet',label:'Nutrition',desc:'Calorie summary and manual food log',mark:'NU'},
   {id:'macros',label:'Advanced macros',desc:'Protein, carbs, fat and meal records',mark:'MA'},
   {id:'water',label:'Hydration',desc:'Water goals and quick logging',mark:'HY'}]},
@@ -23,8 +22,6 @@ const menuGroups:{title:string;subtitle:string;items:Route[]}[]=[
   {id:'goals',label:'Goals & Skills',desc:'2027 milestones and practice time',mark:'GO'},
   {id:'insights',label:'Insights',desc:'Reports and performance trends',mark:'IN'}]},
  {title:'Personal & Settings',subtitle:'Your private tools and app details',items:[
-  {id:'finance',label:'Finances',desc:'Budget, expenses and repayments',mark:'FI'},
-  {id:'shadow',label:'Shadow AI',desc:'Personal coach and optional Gemini',mark:'AI'},
   {id:'settings',label:'Settings & Backup',desc:'Goals, reminders, data export and recovery',mark:'SE'},
   {id:'creator',label:'Creator & About',desc:'The story and person behind JACKED',mark:'BY'}]},
 ]
@@ -42,7 +39,7 @@ export function MoreHub({onNavigate}: {onNavigate:(id:string)=>void}) {
   <div className="rounded-[22px] border border-[#49202e] bg-gradient-to-br from-[#23131d] to-[#111218] px-5 py-5">
    <p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#ff607b]">Your complete toolkit</p>
    <h2 className="mt-2 text-[23px] font-extrabold text-white">Every feature, in its place.</h2>
-   <p className="mt-2 max-w-lg text-sm leading-6 text-[#adb0bd]">Nothing has been removed. Open a category to find your existing trackers, devices, goals and personal tools.</p>
+   <p className="mt-2 max-w-lg text-sm leading-6 text-[#adb0bd]">Your active tracking tools are grouped here. Archived sections remain in private backup data.</p>
   </div>
   {menuGroups.map((group,i)=><details key={group.title} className="group rounded-[18px] border border-[#2e3039] bg-[#13151b]" open={i===0}>
    <summary className="flex min-h-[65px] cursor-pointer select-none items-center justify-between gap-3 px-4 py-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#ff647c]">
@@ -61,7 +58,7 @@ export function BodyHub({latest,water,calories,onNavigate}:{latest:number|undefi
     </div>)}
   </div>
   <div className="grid gap-3 sm:grid-cols-2">
-   {allRoutes.filter(item=>['weight','body','diet','macros','water'].includes(item.id)).map(item=><RouteButton key={item.id} item={item} onNavigate={onNavigate}/>)}
+   {allRoutes.filter(item=>['weight','diet','macros','water'].includes(item.id)).map(item=><RouteButton key={item.id} item={item} onNavigate={onNavigate}/>)}
   </div>
  </section>
 }
@@ -84,7 +81,7 @@ export function CreatorPage({onNavigate}: {onNavigate:(id:string)=>void}) {
   </div>
   <div className="rounded-[18px] border border-[#30303a] bg-[#171921] p-5">
    <h3 className="text-base font-extrabold text-white">About JACKED</h3>
-   <p className="mt-2 text-sm leading-6 text-[#aeb0bc]">Preview edition. Your fitness, body, nutrition, wellness, Ember and Shadow AI tools remain available. Your tracking information stays on this device unless you choose to export or connect an external service.</p>
+   <p className="mt-2 text-sm leading-6 text-[#aeb0bc]">Preview edition. Training, nutrition, wellness, habits, Ember and Friend Progress remain available. Your tracking information stays on this device unless you choose to export or share it.</p>
    <button type="button" className="mt-4 min-h-11 rounded-lg border border-[#683348] px-4 text-sm font-bold text-[#ff849a]" onClick={()=>onNavigate('settings')}>Settings, privacy & backups</button>
   </div>
  </section>
