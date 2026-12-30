@@ -1,3 +1,4 @@
+import {openSection} from './navigation'
 import {test,expect} from '@playwright/test'
 import {blank} from '../src/extra-data'
 import {
@@ -11,7 +12,7 @@ test.beforeEach(async({page})=>{
 })
 
 async function openFriends(page:any){
- await page.getByRole('navigation',{name:'Growth tools'}).getByRole('button',{name:'Friend Progress'}).click()
+ await openSection(page,'Friend Progress')
 }
 
 test('Friend Pods is added without hiding legacy offline reports, water, Ember or Creator',async({page})=>{
@@ -21,7 +22,7 @@ test('Friend Pods is added without hiding legacy offline reports, water, Ember o
  await expect(page.getByRole('heading',{name:'One-time friend report'})).toBeVisible()
  await page.getByRole('button',{name:'Open cloud setup'}).click()
  await expect(page.getByRole('heading',{name:'Connect your private cloud'})).toBeVisible()
- await page.getByRole('navigation',{name:'Fitness tracker'}).getByRole('button',{name:'Hydration'}).click()
+ await openSection(page,'Hydration')
  await expect(page.getByRole('heading',{name:'Hydration'}).first()).toBeVisible()
  await page.getByRole('button',{name:/JACKED.*By Naveen/i}).click()
  await expect(page.getByText('Created by Naveen.')).toBeVisible()

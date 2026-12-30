@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { HydrationTank, StreakPet } from './TrackerArt'
+import {HomeNavigation} from './HomeNavigation'
+import {applyAppearance, APPEARANCE_KEY, readAppearance, type Appearance} from './Appearance'
 import { WellnessOverview, ScaleCard } from './WellnessHub'
 import Intro from './Intro'
 import { CreatorPage } from './JackedSections'
@@ -124,7 +126,7 @@ function GymWeek({ gymDays, streak, checkIn }: { gymDays: Set<string>; streak: n
   const doneToday = gymDays.has(today)
   const mood = doneToday ? 'celebrating' : streak ? 'hopeful' : 'comforting'
   const petMessage = { celebrating: 'Ember is doing a happy dance!', hopeful: 'Ember is ready to keep your streak going.', comforting: 'Ember is here for a fresh start.' }[mood]
-  return <section className={`${panel} flex min-w-0 flex-col overflow-hidden`}>
+  return <section className={`jacked-dark-card ${panel} flex min-w-0 flex-col overflow-hidden`}>
     <div className="relative isolate flex min-h-[275px] flex-1 items-center overflow-hidden border-b border-strong bg-[radial-gradient(ellipse_at_83%_22%,#5d315f_0%,transparent_53%),linear-gradient(119deg,var(--color-streak-start),var(--color-streak-end)_74%)] px-5 py-6 sm:px-7">
       <div aria-hidden="true" className="absolute inset-0 -z-10 opacity-25 [background-image:radial-gradient(#ff98aa_1px,transparent_1px)] [background-size:19px_19px] [mask-image:linear-gradient(90deg,transparent_25%,black)]" />
       <StreakPet mood={mood} />
@@ -151,7 +153,7 @@ function Hydration({ water, add }: { water: number; add: (amount: number) => voi
   const id = useId()
   const fill = Math.min(1, water / goals.water)
   const percent = Math.floor(fill * 100)
-  return <section aria-labelledby={id} className={`${panel} flex min-w-0 flex-col bg-[radial-gradient(ellipse_at_50%_72%,#27111e,transparent_68%)] p-4 sm:p-5`}>
+  return <section aria-labelledby={id} className={`jacked-dark-card ${panel} flex min-w-0 flex-col bg-[radial-gradient(ellipse_at_50%_72%,#27111e,transparent_68%)] p-4 sm:p-5`}>
     <div className="flex flex-wrap items-end justify-between gap-2">
       <div><p className="flex items-center gap-1.5 text-sm font-extrabold tracking-[.12em] text-accent-text uppercase"><Icon name="water" size={16} /> Hydration</p><h2 id={id} className="mt-1 text-[23px] leading-tight font-extrabold tracking-[-.045em] sm:text-[27px]">Fuel the fire.</h2></div>
       <p aria-live="polite" className="shrink-0 text-right tabular-nums"><strong className="text-[24px] leading-none tracking-tight">{(water / 1000).toFixed(2)}</strong><span className="ml-1 text-sm font-semibold text-secondary">/ 3.00 L</span></p>
@@ -200,7 +202,15 @@ export default function App() {
   const [notice, setNotice] = useState('')
   const [today, setToday] = useState(() => dayKey())
   const [entries, setEntries] = useState<Entry[]>(loadEntries)
-  const [logoFailed, setLogoFailed] = useState(false)
+  const [appearance, setAppearance] = useState<Appearance>(readAppearance)
+  useEffect(() => {
+    applyAppearance(appearance)
+    try { localStorage.setItem(APPEARANCE_KEY,appearance) } catch { /* storage unavailable */ }
+    const media=window.matchMedia?.('(prefers-color-scheme: light)')
+    const refresh=()=>applyAppearance(appearance)
+    media?.addEventListener('change',refresh)
+    return ()=>media?.removeEventListener('change',refresh)
+  },[appearance])
   useEffect(() => {
     try { localStorage.setItem(storageKey, JSON.stringify(entries)) } catch { /* leave data in memory */ }
   }, [entries])
@@ -250,7 +260,6 @@ export default function App() {
   const gymPanel = <GymWeek gymDays={gymDays} streak={streak} checkIn={() => save('gym', 1)} />
   const hydrationPanel = <Hydration water={water} add={ml => save('water', ml)} />
   const activity = [...entries].reverse().sort((a, b) => b.date.localeCompare(a.date)).filter(e => page === 'overview' || e.kind === page)
-  const nav = [{ id: 'overview' as const, label: 'Overview', icon: 'grid' as const }, ...trackers, { id: 'wellness' as const, label: 'Wellness', icon: 'heart' as const }]
   const toolsNav = [
     {id:'workouts' as const,label:'Workouts',icon:'gym' as const},
     {id:'macros' as const,label:'Macros',icon:'food' as const},
@@ -283,20 +292,9 @@ export default function App() {
     })
     setNotice('Weight imported from ' + source)
   }
-  return <div className="min-h-screen lg:grid lg:grid-cols-[218px_minmax(0,1fr)]"><Intro/>
-    <aside className="border-b border-card-line bg-elevated lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:overflow-y-auto lg:border-r lg:border-b-0">
-      <div className="flex items-center gap-2.5 px-5 pt-5 pb-4 lg:px-6 lg:pt-8 lg:pb-12"><span className="grid size-10 shrink-0 place-items-center rounded-[11px] border border-strong bg-[#26141e] text-ink">{logoFailed ? <span aria-hidden="true" className="text-sm font-extrabold">J</span> : <img alt="" src="./grind-mode.svg" width="29" height="29" onError={() => setLogoFailed(true)} />}</span><span className="text-[19px] leading-none font-extrabold tracking-[-.045em] uppercase">JACKED</span></div>
-      <p className={`mb-2 hidden px-7 text-sm font-bold tracking-[.12em] uppercase lg:block ${muted}`}>Workspace</p>
-      <nav aria-label="Fitness tracker" className="gm-tools-nav flex gap-1 overflow-x-auto px-3 pb-3 lg:grid lg:overflow-visible lg:gap-2 lg:px-4">
-        {nav.map(n => <button type="button" key={n.id} aria-current={page === n.id ? 'page' : undefined} onClick={() => { setPage(n.id); window.scrollTo(0, 0) }} className={`flex shrink-0 min-h-11 items-center gap-2 rounded-[9px] border px-2.5 text-left text-sm font-semibold sm:px-3 lg:gap-3 ${page === n.id ? 'border-strong bg-[#291522] text-[#ff92a4]' : `border-transparent ${muted} hover:bg-surface hover:text-ink`}`}><Icon name={n.icon} size={18} />{n.label}</button>)}
-      </nav>
-      <p className="mb-2 hidden px-7 pt-4 text-sm font-bold uppercase tracking-[.12em] text-secondary lg:block">More tools</p>
-      <nav aria-label="Growth tools" className="gm-tools-nav flex gap-1 overflow-x-auto px-3 pb-3 lg:grid lg:gap-2 lg:px-4">
-        {toolsNav.map(n=><button type="button" key={n.id} aria-current={page===n.id?'page':undefined} onClick={()=>{setPage(n.id);window.scrollTo(0,0)}} className={`flex min-h-11 shrink-0 items-center gap-2 rounded-[9px] border px-2.5 text-left text-sm font-semibold sm:px-3 lg:gap-3 ${page===n.id?'border-strong bg-[#291522] text-[#ff92a4]':'border-transparent text-secondary hover:bg-surface hover:text-ink'}`}><Icon name={n.icon} size={18}/>{n.label}</button>)}
-      </nav>
-      <button type="button" aria-current={page==='creator'?'page':undefined} onClick={()=>{setPage('creator');window.scrollTo(0,0)}} className={`mx-3 mb-2 flex min-h-11 shrink-0 items-center gap-2 rounded-[9px] border px-3 text-left text-sm font-semibold lg:mx-4 ${page==='creator'?'border-strong bg-[#291522] text-[#ff92a4]':'border-transparent text-secondary hover:bg-surface hover:text-ink'}`}><Icon name="sparkles" size={18}/> Creator &amp; About</button>
-      <div className="mt-auto hidden px-5 pb-6 lg:block"><div className="flex items-center gap-3 border-t border-card-line pt-5"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-sm font-extrabold text-ink">ME</span><div><p className="text-sm font-bold">Personal space</p><p className={`text-sm ${muted}`}>Local session</p></div></div></div>
-    </aside>
+  return <div className="min-h-screen"><Intro/>
+    <HomeNavigation currentPage={page} onNavigate={target=>{setPage(target);window.scrollTo(0,0)}}
+        appearance={appearance} onAppearanceChange={setAppearance}/>
 
     <main className="mx-auto w-full max-w-[1480px] min-w-0 px-4 pt-6 pb-9 sm:px-7 lg:px-8 lg:pt-9 xl:px-10">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -326,7 +324,7 @@ export default function App() {
       {page === 'gym' && <div className="max-w-3xl">{gymPanel}</div>}
       {page === 'wellness' && <WellnessOverview entries={entries} water={water} calories={calories} onWeightSync={syncWeight} />}
       {page === 'creator' && <CreatorPage onNavigate={target=>{setPage(target as Page);window.scrollTo(0,0)}} />}
-      {activeTool && <Suspense fallback={<div role="status" className="rounded-xl border border-card-line bg-card p-6 text-sm text-secondary">Opening {activeTool.label}…</div>}><ExtraFeatures page={page as ToolPage} entries={entries} onLogCalories={(name,kcal)=>save('diet',kcal,name)}/></Suspense>}
+      {activeTool && <Suspense fallback={<div role="status" className="rounded-xl border border-card-line bg-card p-6 text-sm text-secondary">Opening {activeTool.label}…</div>}><ExtraFeatures page={page as ToolPage} entries={entries} onLogCalories={(name,kcal)=>save('diet',kcal,name)} appearance={appearance} onAppearanceChange={setAppearance}/></Suspense>}
       {page === 'water' && <div className="max-w-lg">{hydrationPanel}</div>}
       {page === 'diet' && <section className={`${panel} max-w-3xl p-6`}>
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-extrabold tracking-tight">Today’s nutrition</h2><p className={`mt-1 text-sm ${muted}`}>{notes.diet}</p></div><p><strong className="text-4xl font-extrabold tracking-tight">{values.diet}</strong> <span className={`text-sm font-semibold ${muted}`}>kcal</span></p></div>

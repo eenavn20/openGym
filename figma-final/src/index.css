@@ -86,3 +86,36 @@
 html{overscroll-behavior-y:contain}body{min-width:0;overflow-x:hidden}
 .gm-tools-nav{scrollbar-width:thin;scrollbar-color:#4e2531 transparent;-webkit-overflow-scrolling:touch}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+
+
+/* JACKED theme choice; all tracker and feature data stays intact. */
+html[data-theme='light'] {
+  color-scheme: light;
+  --color-base: #f7f5f7;
+  --color-elevated: #ffffff;
+  --color-card: #ffffff;
+  --color-surface: #f5f0f3;
+  --color-tertiary: #eee7eb;
+  --color-ink: #201a22;
+  --color-secondary: #615664;
+  --color-muted: #746976;
+  --color-line: #dbd3dc;
+  --color-card-line: #e7dfe7;
+  --color-strong: #8e4257;
+  --color-accent-text: #ad1739;
+  --color-brand-light: #bd2548;
+}
+/* Preserve the original deliberately dark hydration and Ember illustration cards. */
+html[data-theme='light'] .jacked-dark-card {
+  --color-card: #14151d;
+  --color-surface: #20212a;
+  --color-tertiary: #2b2b34;
+  --color-card-line: #2e2932;
+  --color-line: #343039;
+  --color-strong: #4e2531;
+  --color-ink: #f8f8fb;
+  --color-secondary: #d1c9d4;
+  --color-muted: #b5a9b6;
+  --color-brand-light: #ff6980;
+  --color-accent-text: #ff6177;
+}

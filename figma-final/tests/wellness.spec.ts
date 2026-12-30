@@ -1,3 +1,4 @@
+import {openSection} from './navigation'
 import {test, expect} from '@playwright/test'
 import {decodeCultFrame,StableScaleReading} from '../src/scale-protocol'
 
@@ -35,7 +36,7 @@ test('Cult protocol streams weight immediately and accepts stable 0x00 frames',(
 test.beforeEach(async({page})=>{await page.goto('/');await page.evaluate(()=>localStorage.clear());await page.reload()})
 test('wellness shows missing-data state, manual sleep persists, no fabricated steps',async({page})=>{
   await expect(page.getByRole('heading',{name:'Wellness Index'})).toHaveCount(0)
-  await page.getByRole('navigation',{name:'Fitness tracker'}).getByRole('button',{name:'Wellness'}).click()
+  await openSection(page,'Wellness')
   await expect(page.getByRole('heading',{name:'Wellness Index'})).toBeVisible()
   await expect(page.getByText(/log at least 3 habits/i)).toBeVisible()
   await expect(page.getByText("Today's steps")).toBeVisible()
@@ -44,19 +45,19 @@ test('wellness shows missing-data state, manual sleep persists, no fabricated st
   await page.getByRole('button',{name:'Save sleep'}).click()
   await expect(page.getByText('7.5 h',{exact:true}).first()).toBeVisible()
   await page.reload()
-  await page.getByRole('navigation',{name:'Fitness tracker'}).getByRole('button',{name:'Wellness'}).click()
+  await openSection(page,'Wellness')
   await expect(page.getByText('7.5 h',{exact:true}).first()).toBeVisible()
   await expect(page.getByText(/log at least 3 habits/i)).toBeVisible()
 })
 test('scale screen is visible, safe offline, and Android-only',async({page})=>{
-  await page.getByRole('navigation',{name:'Fitness tracker'}).getByRole('button',{name:'Weight'}).click()
+  await openSection(page,'Weight')
   await expect(page.getByRole('heading',{name:'cult Smart Scale'})).toBeVisible()
   await expect(page.getByRole('button',{name:'Scan nearby scales'})).toBeDisabled()
   await expect(page.getByText(/requires the installed JACKED Android APK/i)).toBeVisible()
 })
 test('wellness controls retain responsive layout across screen types',async({page})=>{
   for(const pageName of ['Overview','Weight','Wellness']){
-    await page.getByRole('navigation',{name:'Fitness tracker'}).getByRole('button',{name:pageName}).click()
+    await openSection(page,pageName)
     const size=await page.evaluate(()=>({documentWidth:document.documentElement.scrollWidth,viewWidth:window.innerWidth}))
     expect(size.documentWidth).toBeLessThanOrEqual(size.viewWidth+2)
   }

@@ -1,3 +1,4 @@
+import {openSection} from './navigation'
 import {test,expect} from '@playwright/test'
 import {
  createOfflinePod,invitation,joinOfflinePod,verifyRequest,approveRequest,receiveApproval,
@@ -58,7 +59,7 @@ test.beforeEach(async({page})=>{
  await page.reload()
 })
 async function openFriends(page:any){
- await page.getByRole('navigation',{name:'Growth tools'}).getByRole('button',{name:'Friend Progress'}).click()
+ await openSection(page,'Friend Progress')
 }
 test('Free Pods are accessible by default with no Supabase account and keep the water animation',async({page})=>{
  await openFriends(page)
@@ -71,7 +72,7 @@ test('Free Pods are accessible by default with no Supabase account and keep the 
  await expect(page.getByRole('textbox',{name:'Offline invitation code'})).toHaveValue(/^JACKED-INVITE-1:/)
  await page.reload();await openFriends(page)
  await expect(page.getByRole('textbox',{name:'Offline invitation code'})).toHaveValue(/^JACKED-INVITE-1:/)
- await page.getByRole('navigation',{name:'Fitness tracker'}).getByRole('button',{name:'Hydration'}).click()
+ await openSection(page,'Hydration')
  await expect(page.getByRole('heading',{name:'Hydration'}).first()).toBeVisible()
 })
 

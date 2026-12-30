@@ -2,7 +2,8 @@ import {useState,type Dispatch,type SetStateAction,type ChangeEvent} from 'react
 import {Capacitor,registerPlugin} from '@capacitor/core'
 import {type Data,backupData,validateBackup,number} from './extra-data'
 import {panel,primary,secondary,field,label} from './ExtraFeatures'
-type Props={data:Data;setData:Dispatch<SetStateAction<Data>>}
+import {AppearancePicker, type Appearance} from './Appearance'
+type Props={data:Data;setData:Dispatch<SetStateAction<Data>>;appearance:Appearance;onAppearanceChange:(value:Appearance)=>void}
 type LocalNotificationsType={
  requestPermissions():Promise<{display:string}>
  schedule(args:{notifications:Array<{id:number;title:string;body:string;schedule:{on:{hour:number;minute:number};repeats:boolean};smallIcon?:string}>}):Promise<unknown>
@@ -14,7 +15,7 @@ type Share={share(opts:{title:string;url:string;dialogTitle:string}):Promise<unk
 const files=registerPlugin<Files>('Filesystem'),share=registerPlugin<Share>('Share')
 const isNative=()=>Capacitor.isNativePlatform()
 const b64=(str:string)=>{const arr=new TextEncoder().encode(str);let raw='';for(let i=0;i<arr.length;i+=8192)raw+=String.fromCharCode(...arr.subarray(i,i+8192));return btoa(raw)}
-export function Settings({data,setData}:Props){
+export function Settings({data,setData,appearance,onAppearanceChange}:Props){
  const [status,setStatus]=useState('')
  const [error,setError]=useState('')
  const [busy,setBusy]=useState(false)
@@ -72,6 +73,7 @@ export function Settings({data,setData}:Props){
   try{await notifications.cancel({notifications:[{id:18120}]});setStatus('Daily reminder disabled.')}catch(e){setError(String(e))}
  }
  return <div className="space-y-5">
+  <section className={panel}><h2 className="text-xl font-extrabold">Appearance</h2><p className="mt-1 mb-4 text-sm text-secondary">Choose Dark, Light or System. System follows your device. Changing your theme does not change tracked data.</p><AppearancePicker appearance={appearance} onChange={onAppearanceChange}/></section>
   <section className={panel}>
    <h2 className="text-xl font-extrabold">Tracking goals</h2>
    <p className="mt-1 text-sm text-secondary">Custom goals for the new tracking tools. Existing Overview calorie and water defaults remain unchanged in this preview.</p>

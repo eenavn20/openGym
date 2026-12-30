@@ -1,11 +1,12 @@
+import {openSection} from './navigation'
 import {test,expect} from '@playwright/test'
 test.beforeEach(async({page})=>{await page.goto('/');await page.evaluate(()=>localStorage.clear());await page.reload()})
-async function openTool(page:any,name:string){await page.getByRole('navigation',{name:'Growth tools'}).getByRole('button',{name,exact:true}).click()}
+async function openTool(page:any,name:string){await openSection(page,name)}
 test('branded splash exits without blocking navigation and dashboard stays uncluttered',async({page})=>{
   await expect(page.getByRole('heading',{name:'Today’s overview'})).toBeVisible()
   await expect(page.getByRole('heading',{name:'Wellness Index'})).toHaveCount(0)
   await expect(page.getByTestId('grind-intro')).toHaveCount(0,{timeout:5000})
-  await expect(page.getByRole('navigation',{name:'Growth tools'})).toBeVisible()
+  await expect(page.getByRole('navigation',{name:'Daily navigation'})).toBeVisible()
 })
 test('workout sets and strength history survive reload',async({page})=>{
   await openTool(page,'Workouts')
@@ -30,7 +31,7 @@ test('macro entry updates main calorie log and persists',async({page})=>{
   await page.getByRole('spinbutton',{name:'Fat (g)'}).fill('14')
   await page.getByRole('button',{name:'Log meal & update calories'}).click()
   await expect(page.getByText('Lunch').first()).toBeVisible()
-  await page.getByRole('navigation',{name:'Fitness tracker'}).getByRole('button',{name:'Nutrition'}).click()
+  await openSection(page,'Nutrition')
   await expect(page.getByText('600').first()).toBeVisible()
   await page.reload();await openTool(page,'Macros')
   await expect(page.getByText('44g protein')).toBeVisible()
@@ -54,10 +55,12 @@ test('removed sections do not appear, archived records remain in device storage'
     localStorage.setItem('grind-shadow-chat-v1',JSON.stringify([{role:'you',text:'Archived conversation'}]))
   })
   await page.reload()
+  await page.getByRole('button',{name:'Open menu'}).click()
   const nav=page.getByRole('navigation',{name:'Growth tools'})
   await expect(nav.getByRole('button',{name:'Body & Photos'})).toHaveCount(0)
   await expect(nav.getByRole('button',{name:'Finances'})).toHaveCount(0)
   await expect(nav.getByRole('button',{name:'Shadow AI'})).toHaveCount(0)
+  await page.getByRole('button',{name:'Close menu'}).click()
   await openTool(page,'Friend Progress')
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('grind-mode-addons-v1')||'{}'))
   expect(saved.measurements[0].id).toBe('legacy-body')
