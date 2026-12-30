@@ -17,7 +17,7 @@ export type OfflinePeer={
  id:string;name:string;role:'owner'|'friend';podId:string;podName:string;
  friendId?:string;friendName?:string;inviteKey?:string;inviteExpiry?:number;
  secret?:string;phase:'inviting'|'pending'|'paired';pendingFriend?:{id:string;name:string};
- created:number;flags:PodFlags;lastSent?:number;friendUpdate?:{sent:number;metrics:PodMetric;flags:PodFlags};lastApproved?:string
+ created:number;flags:PodFlags;lastSent?:number;friendUpdate?:{sent:number;metrics:PodMetric;flags:PodFlags};lastApproved?:string;lastRequest?:string
 }
 const encoder=new TextEncoder(), decoder=new TextDecoder()
 function base64u(value:Uint8Array){let binary='';for(let i=0;i<value.length;i+=8192)binary+=String.fromCharCode(...value.subarray(i,i+8192))
@@ -104,7 +104,8 @@ export async function joinOfflinePod(text:string,myName:string,now=Date.now()):P
  const p:OfflinePeer={id,name,role:'friend',podId:invite.podId,podName:invite.podName,
   friendName:invite.ownerName,inviteKey:invite.secret,inviteExpiry:invite.expiry,phase:'pending',
   created:now,flags:{...emptyFlags}}
- return {pod:p,request:encode(prefixes.request,{v:1,p:p.podId,f:id,n:name,h:signature})}
+ const request=encode(prefixes.request,{v:1,p:p.podId,f:id,n:name,h:signature})
+ return {pod:{...p,lastRequest:request},request}
 }
 export async function verifyRequest(owner:OfflinePeer,text:string):Promise<{id:string;name:string}>{
  if(owner.role!=='owner'||owner.phase!=='inviting'||!owner.inviteKey)throw Error('Create a new invitation first')
