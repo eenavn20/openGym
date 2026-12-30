@@ -141,6 +141,9 @@ begin
       and user_id=p_friend_id and status='pending'
   ) then raise exception 'No pending request for this person'; end if;
   if p_approve is true then
+    -- New acceptance MUST NOT reveal a prior member's cloud snapshot.
+    -- Both people explicitly opt in to sharing again for this exact pairing.
+    delete from public.jacked_pod_progress where pod_id=p_pod_id;
     update public.jacked_pod_members set status='active',approved_at=now()
       where pod_id=p_pod_id and user_id=p_friend_id;
   else
@@ -266,7 +269,9 @@ begin
   ) then raise exception 'Only the Pod creator can remove a friend'; end if;
   if p_friend_id=auth.uid() then raise exception 'Cannot remove the owner'; end if;
   delete from public.jacked_pod_members where pod_id=p_pod_id and user_id=p_friend_id;
-  -- Progress is automatically deleted via the membership foreign key.
+  -- Also erase the owner's previous shared snapshot. A replacement friend
+  -- should see no previous data before the owner grants new sharing consent.
+  delete from public.jacked_pod_progress where pod_id=p_pod_id;
 end;
 $$;
 
