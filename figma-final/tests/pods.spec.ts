@@ -39,6 +39,8 @@ test('Reject unsafe or secret backend configuration',()=>{
  expect(()=>normalizeConfig('http://demo.supabase.co','sb_publishable_12345678901234567890')).toThrow()
  expect(()=>normalizeConfig('https://demo.supabase.co','sb_secret_1234567890123456789012')).toThrow()
  expect(()=>normalizeConfig('https://evil.com','sb_publishable_12345678901234567890')).toThrow()
+ const privilegedJwt='eyJhbGciOiJIUzI1NiJ9.'+Buffer.from(JSON.stringify({role:'service_role'})).toString('base64url')+'.signature'
+ expect(()=>normalizeConfig('https://demo.supabase.co',privilegedJwt)).toThrow(/legacy anon JWT/i)
  expect(normalizeConfig('https://demo.supabase.co/','sb_publishable_12345678901234567890').url).toBe('https://demo.supabase.co')
 })
 test('Pod metrics default to sharing nothing and selectively omit personal data',()=>{
@@ -72,4 +74,14 @@ test('Shared streak counts actual overlapping activity days and refuses missing 
  expect(togetherStreak(p1,p2,now)).toBe(2)
  expect(togetherStreak(p1,{},now)).toBeNull()
  expect(safeMetricsLabel({gym:p1.gym})[0].value).toBe('2')
+})
+
+test('A rejoined friend must opt in again: sharing consent is tied to membership timestamp',async({page})=>{
+ const result=await page.evaluate(async()=>{
+  const m=await import('/src/pods-data.ts')
+  m.saveConsent('test-user','test-pod','membership-first',{flags:{gym:true,habits:true,weight:false,goals:false,nutrition:false},active:true})
+  return [m.savedConsent('test-user','test-pod','membership-first').active,
+    m.savedConsent('test-user','test-pod','membership-second').active]
+ })
+ expect(result).toEqual([true,false])
 })
