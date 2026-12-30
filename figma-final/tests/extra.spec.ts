@@ -72,7 +72,7 @@ test('settings can export full JSON backup and restore own settings',async({page
   const downloadPromise=page.waitForEvent('download')
   await page.getByRole('button',{name:'Export all app data'}).click()
   const download=await downloadPromise
-  expect(download.suggestedFilename()).toMatch(/GRIND_MODE_Backup.*\.json/)
+  expect(download.suggestedFilename()).toMatch(/JACKED_Backup.*\.json/)
   await page.reload();await openTool(page,'Settings & Backup')
   await expect(page.getByRole('spinbutton',{name:'Protein/day'})).toHaveValue('130')
   await expect(page.getByRole('button',{name:'Enable reminder'})).toBeDisabled()
