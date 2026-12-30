@@ -1,0 +1,19 @@
+# Optional private Shadow AI / Gemini backend
+
+GRIND MODE ships with a fully offline, rule-based Shadow coach. To use real Gemini AI, the app needs your **private server endpoint**. No Gemini key is stored in the Android APK or checked into GitHub.
+
+This Cloudflare Worker is a deployable starting point, not an automatically activated cloud service. The service may cost money depending on Gemini/Cloudflare quotas.
+
+1. Create a Cloudflare account, install Wrangler, and open this folder.
+2. Run `npx wrangler login`.
+3. Run `npx wrangler secret put GEMINI_API_KEY` and enter your personal key from Google AI Studio.
+4. Run `npx wrangler secret put SHADOW_ACCESS_TOKEN` and enter a **random, unique 32+ character secret**. Do not reuse passwords. Keep it private.
+5. Confirm the `ALLOWED_ORIGINS` list in `wrangler.jsonc`: Android Capacitor usually uses `https://localhost`; use the exact origin of your installed WebView.
+6. Run `npx wrangler deploy`.
+7. In GRIND MODE → Settings & Backup, enter the Worker HTTPS URL (not the Gemini API key). In Shadow AI, select Gemini and enter your **proxy access code** when needed. Access codes remain in volatile UI state (not local storage or backups).
+
+The proxy requires Bearer authentication, validates allowed Origin, limits request size and makes an HTTPS call to Gemini server-side. It sends only the user's explicit message and limited workout/meal summaries, not photos, health records, or finances.
+
+Security note: this personal shared-code approach is **not suitable for public multi-user distribution**. If you later publish GRIND MODE, add per-user auth, strong rate limits, spending limits, abuse monitoring and secure cloud data policies. You can rotate or revoke your server secrets at any time.
+
+To verify Gemini model names and usage, check Google AI Studio and Gemini API documentation before deployment.
