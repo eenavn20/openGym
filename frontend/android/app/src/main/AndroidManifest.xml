@@ -6,6 +6,12 @@
          needs 9. The app keeps running on older phones, where HealthConnectPlugin answers
          "unsupported" before touching the library. -->
     <uses-sdk tools:overrideLibrary="androidx.health.connect.client" />
+    <!-- GRIND MODE Cult scale: foreground scan and explicitly chosen connection only. -->
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <application
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"
