@@ -33,7 +33,7 @@ test('Cult protocol streams weight immediately and accepts stable 0x00 frames',(
   expect(tracker.ingest(decodeCultFrame(frame(43,0)),2500)).toBeNull()
   expect(tracker.ingest(decodeCultFrame(frame(43,0)),2600)?.kg).toBe(43)
 })
-test.beforeEach(async({page})=>{await page.goto('/');await page.evaluate(()=>localStorage.clear());await page.reload()})
+test.beforeEach(async({page})=>{await page.goto('/');await page.evaluate(()=>localStorage.clear();localStorage.setItem('jacked-onboarding-finished-v1','1'));await page.reload()})
 test('wellness shows missing-data state, manual sleep persists, no fabricated steps',async({page})=>{
   await expect(page.getByRole('heading',{name:'Wellness Index'})).toHaveCount(0)
   await openSection(page,'Wellness')

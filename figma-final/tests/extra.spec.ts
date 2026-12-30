@@ -1,6 +1,6 @@
 import {openSection} from './navigation'
 import {test,expect} from '@playwright/test'
-test.beforeEach(async({page})=>{await page.goto('/');await page.evaluate(()=>localStorage.clear());await page.reload()})
+test.beforeEach(async({page})=>{await page.goto('/');await page.evaluate(()=>localStorage.clear();localStorage.setItem('jacked-onboarding-finished-v1','1'));await page.reload()})
 async function openTool(page:any,name:string){await openSection(page,name)}
 test('branded splash exits without blocking navigation and dashboard stays uncluttered',async({page})=>{
   await expect(page.getByRole('heading',{name:'Today’s overview'})).toBeVisible()

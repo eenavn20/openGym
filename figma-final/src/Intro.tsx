@@ -4,12 +4,13 @@ import {useEffect,useState} from 'react'
  * Respect Android accessibility Reduce Motion.
  */
 export default function Intro(){
- const [visible,setVisible]=useState(true)
+ const [visible,setVisible]=useState(()=>{try{return sessionStorage.getItem('jacked-intro-session-v1')!=='1'}catch{return false}})
  const [out,setOut]=useState(false)
  useEffect(()=>{
   const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  const hide=window.setTimeout(()=>setOut(true),reduce?0:770)
-  const finish=window.setTimeout(()=>setVisible(false),reduce?0:1050)
+  try{sessionStorage.setItem('jacked-intro-session-v1','1')}catch{}
+  const hide=window.setTimeout(()=>setOut(true),reduce?0:120)
+  const finish=window.setTimeout(()=>setVisible(false),reduce?0:320)
   return()=>{clearTimeout(hide);clearTimeout(finish)}
  },[])
  if(!visible)return null

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { HydrationTank, StreakPet } from './TrackerArt'
+import {hasFinishedSetup,type Profile} from './ProfileStorage'
 import {HomeNavigation} from './HomeNavigation'
 import {applyAppearance, APPEARANCE_KEY, readAppearance, type Appearance} from './Appearance'
 import { WellnessOverview, ScaleCard } from './WellnessHub'
@@ -10,6 +11,7 @@ import {getCloudConfig} from './pods-data'
 import './intro.css'
 
 const ExtraFeatures=lazy(()=>import('./ExtraFeatures'))
+const WelcomeSetup=lazy(()=>import('./ProfileSetup').then(module=>({default:module.WelcomeSetup})))
 
 const paths = {
   grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -197,6 +199,7 @@ function LogDialog({ initial, close, save, checkedIn }: { initial: Kind; close: 
 }
 
 export default function App() {
+  const [needsSetup, setNeedsSetup] = useState(()=>!hasFinishedSetup())
   const [page, setPage] = useState<Page>('overview')
   const [log, setLog] = useState<Kind | null>(null)
   const [notice, setNotice] = useState('')
@@ -234,6 +237,16 @@ export default function App() {
     window.addEventListener('focus', refresh)
     return () => { window.clearTimeout(timer); window.removeEventListener('focus', refresh) }
   }, [today])
+  function completeSetup(profile:Profile){
+    // Never overwrite an existing weigh-in while upgrading from an older JACKED version.
+    setEntries(all=>all.some(e=>e.kind==='weight')?all:[
+      ...all,{id:crypto.randomUUID(),kind:'weight',date:dayKey(),value:profile.currentWeightKg,name:'Starting weight'}
+    ])
+    setNeedsSetup(false)
+  }
+  if(needsSetup)return <Suspense fallback={<div role="status" className="flex min-h-screen items-center justify-center bg-base text-xl font-extrabold text-ink">JACKED</div>}>
+    <WelcomeSetup onFinished={completeSetup} onSkipped={()=>setNeedsSetup(false)}/>
+  </Suspense>
   const dailyTotal = (kind: Kind) => entries.filter(e => e.date === today && e.kind === kind).reduce((sum, e) => sum + e.value, 0)
   const weights = entries.filter(e => e.kind === 'weight').sort((a, b) => a.date.localeCompare(b.date))
   const gymDays = new Set(entries.filter(e => e.kind === 'gym').map(e => e.date))

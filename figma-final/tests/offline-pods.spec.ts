@@ -55,7 +55,7 @@ test('free offline Pod prevents wrong-friend import',async()=>{
 
 test.beforeEach(async({page})=>{
  await page.goto('/')
- await page.evaluate(()=>localStorage.clear())
+ await page.evaluate(()=>localStorage.clear();localStorage.setItem('jacked-onboarding-finished-v1','1'))
  await page.reload()
 })
 async function openFriends(page:any){

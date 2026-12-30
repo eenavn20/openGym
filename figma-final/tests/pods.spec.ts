@@ -7,7 +7,7 @@ import {
 
 test.beforeEach(async({page})=>{
  await page.goto('/')
- await page.evaluate(()=>localStorage.clear())
+ await page.evaluate(()=>localStorage.clear();localStorage.setItem('jacked-onboarding-finished-v1','1'))
  await page.reload()
 })
 

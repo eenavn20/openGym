@@ -3,6 +3,7 @@ import {Capacitor,registerPlugin} from '@capacitor/core'
 import {type Data,backupData,validateBackup,number} from './extra-data'
 import {panel,primary,secondary,field,label} from './ExtraFeatures'
 import {AppearancePicker, type Appearance} from './Appearance'
+import {ProfileSettings} from './ProfileSetup'
 type Props={data:Data;setData:Dispatch<SetStateAction<Data>>;appearance:Appearance;onAppearanceChange:(value:Appearance)=>void}
 type LocalNotificationsType={
  requestPermissions():Promise<{display:string}>
@@ -73,6 +74,7 @@ export function Settings({data,setData,appearance,onAppearanceChange}:Props){
   try{await notifications.cancel({notifications:[{id:18120}]});setStatus('Daily reminder disabled.')}catch(e){setError(String(e))}
  }
  return <div className="space-y-5">
+  <ProfileSettings/>
   <section className={panel}><h2 className="text-xl font-extrabold">Appearance</h2><p className="mt-1 mb-4 text-sm text-secondary">Choose Dark, Light or System. System follows your device. Changing your theme does not change tracked data.</p><AppearancePicker appearance={appearance} onChange={onAppearanceChange}/></section>
   <section className={panel}>
    <h2 className="text-xl font-extrabold">Tracking goals</h2>
@@ -84,6 +86,12 @@ export function Settings({data,setData,appearance,onAppearanceChange}:Props){
   <section className={panel}><h2 className="text-xl font-extrabold">Daily reminders</h2><p className="mt-1 text-sm text-secondary">One lightweight local notification. No background tracking or internet required.</p>
    <div className="mt-4 flex flex-wrap items-end gap-2"><label className={label}>Reminder time<input aria-label="Reminder time" className={field} type="time" value={data.settings.reminderTime} onChange={e=>set('reminderTime',e.target.value)}/></label><button className={primary} disabled={busy||!isNative()} onClick={()=>void schedule()}>Enable reminder</button><button className={secondary} disabled={!isNative()} onClick={()=>void cancel()}>Disable</button></div>
    {!isNative()&&<p className="mt-2 text-xs text-secondary">Install the Android APK to schedule notifications.</p>}
+  </section>
+  <section className={panel}>
+   <h2 className="text-xl font-extrabold">Android automatic backup</h2>
+   <p className="mt-2 text-sm leading-6 text-secondary">JACKED uses Android's built-in app-data backup. On your phone, open Android Settings → Google → Backup (some devices show Settings → System → Backup) and turn backup on for your Google account.</p>
+   <p className="mt-2 text-sm leading-6 text-secondary">When Android runs an eligible backup, app data can be restored during a supported reinstall or device setup. It is not instant sync and JACKED cannot confirm that Google has completed a backup.</p>
+   <p className="mt-2 text-sm leading-6 text-secondary">Android's per-app cloud-backup limit is 25 MB. Photos and large records may exceed it. Keep a separate manual copy before uninstalling or changing APK signing certificates.</p>
   </section>
   <section className={panel}><h2 className="text-xl font-extrabold">Private backup & restore</h2><p className="mt-1 text-sm leading-6 text-secondary">Export your active tracker records and older archived data in one JSON backup. This includes records from the now-hidden Body & Photos, Finances and Shadow sections, so nothing is lost. Restore it on another device later. The backup is not encrypted: store it privately.</p>
    <div className="mt-4 flex flex-wrap items-center gap-2"><button onClick={()=>void backup()} disabled={busy} className={primary}>Export all app data</button><label className={secondary+' cursor-pointer'}>Restore JSON backup<input type="file" accept=".json,application/json" aria-label="Restore JSON backup" className="sr-only" onChange={e=>void restore(e)}/></label></div>

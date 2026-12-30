@@ -1,5 +1,5 @@
 /* GPU-friendly launch sequence; no backdrop blurs, canvas, or JavaScript frames. */
-.gm-intro{position:fixed;inset:0;z-index:9999;background:#08090d;display:flex;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;opacity:1;transition:opacity .24s ease}
+.gm-intro{position:fixed;inset:0;z-index:9999;background:#08090d;display:flex;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;opacity:1;transition:opacity .14s ease}
 .gm-intro-out{opacity:0}
 .gm-intro-emblem{width:112px;height:112px;display:grid;place-items:center;border:1px solid #502332;border-radius:26px;background:linear-gradient(135deg,#28111b,#090a0e);box-shadow:0 0 36px #c90f3444;animation:gm-reveal .65s cubic-bezier(.18,.9,.28,1) both}
 .gm-intro-emblem img{width:82px;height:82px;filter:drop-shadow(0 0 10px #ff304e55)}
