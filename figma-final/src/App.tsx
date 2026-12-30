@@ -30,6 +30,7 @@ const paths = {
   wallet: 'M3 5h16v15H3z M3 8h18v9h-8a4 4 0 0 1 0-9h8 M17 12h1',
   sparkles: 'M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2Z',
   settings: 'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5 5l2 2 M17 17l2 2 M19 5l-2 2 M7 17l-2 2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z',
+  users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',
 }
 type IconName = keyof typeof paths
 function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
@@ -240,12 +241,10 @@ export default function App() {
   const toolsNav = [
     {id:'workouts' as const,label:'Workouts',icon:'gym' as const},
     {id:'macros' as const,label:'Macros',icon:'food' as const},
-    {id:'body' as const,label:'Body & Photos',icon:'camera' as const},
     {id:'habits' as const,label:'Habits',icon:'target' as const},
     {id:'goals' as const,label:'Goals & Skills',icon:'chart' as const},
     {id:'insights' as const,label:'Insights',icon:'chart' as const},
-    {id:'finance' as const,label:'Finances',icon:'wallet' as const},
-    {id:'shadow' as const,label:'Shadow AI',icon:'sparkles' as const},
+    {id:'friends' as const,label:'Friend Progress',icon:'users' as const},
     {id:'settings' as const,label:'Settings & Backup',icon:'settings' as const},
   ]
   const activeTool=toolsNav.find(t=>t.id===page)
