@@ -52,7 +52,7 @@ test('scale screen is visible, safe offline, and Android-only',async({page})=>{
   await page.getByRole('navigation',{name:'Fitness tracker'}).getByRole('button',{name:'Weight'}).click()
   await expect(page.getByRole('heading',{name:'cult Smart Scale'})).toBeVisible()
   await expect(page.getByRole('button',{name:'Scan nearby scales'})).toBeDisabled()
-  await expect(page.getByText(/requires the installed GRIND MODE Android APK/i)).toBeVisible()
+  await expect(page.getByText(/requires the installed JACKED Android APK/i)).toBeVisible()
 })
 test('wellness controls retain responsive layout across screen types',async({page})=>{
   for(const pageName of ['Overview','Weight','Wellness']){
