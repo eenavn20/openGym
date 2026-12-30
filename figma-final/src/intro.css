@@ -9,3 +9,6 @@
 @keyframes gm-reveal{from{opacity:0;transform:translate3d(0,17px,0) scale(.82)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
 @keyframes gm-rise{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 @media(prefers-reduced-motion:reduce){.gm-intro,.gm-intro-emblem,.gm-intro-title,.gm-intro-tagline{animation:none!important;transition:none!important}}
+
+.gm-intro-credit{margin-top:16px;font:800 10px/1.3 Manrope,system-ui,sans-serif;letter-spacing:.25em;color:#ff889f;animation:gm-rise .55s .24s ease both}
+@media(prefers-reduced-motion:reduce){.gm-intro-credit{animation:none!important}}
