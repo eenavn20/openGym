@@ -78,7 +78,8 @@ test('Shared streak counts actual overlapping activity days and refuses missing 
 
 test('A rejoined friend must opt in again: sharing consent is tied to membership timestamp',async({page})=>{
  const result=await page.evaluate(async()=>{
-  const m=await import('/src/pods-data.ts')
+  const moduleUrl='/src/pods-data.ts'
+  const m=await import(/* @vite-ignore */ moduleUrl)
   m.saveConsent('test-user','test-pod','membership-first',{flags:{gym:true,habits:true,weight:false,goals:false,nutrition:false},active:true})
   return [m.savedConsent('test-user','test-pod','membership-first').active,
     m.savedConsent('test-user','test-pod','membership-second').active]
