@@ -10,7 +10,9 @@ test('five reference screens are present, Manrope is loaded, no old navigation',
     await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();
   }
   const font=await page.locator('body').evaluate(el=>getComputedStyle(el).fontFamily);
-  expect(font).toContain('Manrope');
+  expect(font).toContain('Inter');
+  const heading=await page.getByRole('heading',{name:'Today’s overview'}).evaluate(el=>getComputedStyle(el).fontFamily);
+  expect(heading).toContain('Manrope');
   expect(await page.locator('a[href*="history"],a[href*="insights"]').count()).toBe(0)
 })
 

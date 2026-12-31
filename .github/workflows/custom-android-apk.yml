@@ -1,4 +1,4 @@
-name: Custom openGym APK
+name: JACKED v8 Premium Android APK
 
 on:
   push:
@@ -47,7 +47,7 @@ jobs:
       - name: Verify TypeScript of Figma and integrations
         working-directory: figma-final
         run: npx tsc --noEmit
-      - name: Test all five Figma screens and Ember check-in
+      - name: Test JACKED tracking, quick add, accessibility and Ember
         working-directory: figma-final
         run: npm test
       - name: Upload browser test report

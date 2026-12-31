@@ -1,6 +1,6 @@
 {
   "name": "jacked-desktop",
-  "version": "7.0.0",
+  "version": "8.1.0",
   "description": "JACKED personal fitness and discipline tracker for Windows",
   "private": true,
   "main": "main.cjs",
