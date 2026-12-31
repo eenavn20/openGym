@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useId, useRef, useState, type FormEvent, typ
 import { HydrationTank, StreakPet } from './TrackerArt'
 import {hasFinishedSetup,type Profile} from './ProfileStorage'
 import {HomeNavigation} from './HomeNavigation'
+import {QuickLogMenu} from './QuickLogMenu'
 import {applyAppearance, APPEARANCE_KEY, readAppearance, type Appearance} from './Appearance'
 import Intro from './Intro'
 import type { ToolPage } from './ExtraFeatures'
@@ -81,9 +82,9 @@ function loadEntries(): Entry[] {
   } catch { /* browser storage unavailable or unreadable */ }
   return seed()
 }
-const panel = 'rounded-[20px] border border-card-line bg-card'
-const primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-brand-highlight/40 bg-linear-to-br from-brand-dark to-button-end px-4 font-bold text-on-accent transition-colors hover:from-[#df2446] hover:to-brand-dark'
-const secondary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-line bg-surface px-4 font-semibold hover:bg-tertiary'
+const panel = 'jacked-neu-panel rounded-[20px] border border-card-line bg-card'
+const primary = 'jacked-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-brand-highlight/40 bg-linear-to-br from-brand-dark to-button-end px-4 font-bold text-on-accent transition-colors hover:from-[#df2446] hover:to-brand-dark'
+const secondary = 'jacked-secondary inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border border-line bg-surface px-4 font-semibold hover:bg-tertiary'
 const muted = 'text-secondary'
 const number = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 2 })
 const liters = (value: number) => (value / 1000).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 2 })
@@ -306,11 +307,11 @@ export default function App() {
     })
     setNotice('Weight imported from ' + source)
   }
-  return <div className="min-h-screen"><Intro/>
+  return <div className="jacked-v8-app min-h-screen"><Intro/>
     <HomeNavigation currentPage={page} onNavigate={target=>{setPage(target);window.scrollTo(0,0)}}
         appearance={appearance} onAppearanceChange={setAppearance}/>
 
-    <main className="mx-auto w-full max-w-[1480px] min-w-0 px-4 pt-6 pb-9 sm:px-7 lg:px-8 lg:pt-9 xl:px-10">
+    <main key={page} className="jacked-page-enter mx-auto w-full max-w-[1480px] min-w-0 px-4 pt-6 pb-9 sm:px-7 lg:px-8 lg:pt-9 xl:px-10">
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div><div className={`mb-2 flex items-center gap-2 text-sm font-semibold ${muted}`}><Icon name="calendar" size={16} />{dateLabel(new Date(), { weekday: 'long', month: 'long', day: 'numeric' })}</div><h1 className="text-[34px] leading-[1.04] font-extrabold tracking-[-.06em] sm:text-[42px]">{page === 'creator' ? 'Creator & About' : page === 'wellness' ? 'Wellness & Recovery' : activeTool ? activeTool.label : active ? active.label : 'Today’s overview'}</h1></div>
         {!activeTool && page !== 'wellness' && page !== 'creator' && <button className={`${primary} text-sm`} onClick={() => setLog(active?.id ?? 'weight')}><Icon name="plus" size={19} /> {active?.action ?? 'Log activity'}</button>}
@@ -321,7 +322,7 @@ export default function App() {
 
         <section aria-labelledby="snapshot" className="mt-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><h2 id="snapshot" className="text-[21px] font-extrabold tracking-[-.035em]">Daily snapshot</h2><span className={`text-sm font-medium ${muted}`}>Today at a glance</span></div>
-          <div className="grid grid-cols-1 gap-3 min-[440px]:grid-cols-2 xl:grid-cols-4 xl:gap-4">
+          <div className="jacked-snapshot grid grid-cols-1 gap-3 min-[440px]:grid-cols-2 xl:grid-cols-4 xl:gap-4">
             {trackers.map(t => <button key={t.id} type="button" onClick={() => { setPage(t.id); window.scrollTo(0, 0) }} className={`${panel} group min-w-0 p-4 text-left transition-colors hover:border-brand-light/65 sm:px-[18px]`}>
               <div className="flex items-center gap-2.5"><span className={`grid size-9 shrink-0 place-items-center rounded-[10px] ${t.color}`}><Icon name={t.id === 'gym' ? 'fire' : t.icon} size={18} /></span><span className="text-sm font-bold">{t.id === 'gym' ? 'Gym streak' : t.label}</span><span className={`ml-auto ${muted} group-hover:text-accent-text`}><Icon name="diagonal" size={15} /></span></div>
               <p className="mt-3 flex flex-wrap items-baseline gap-x-1.5"><strong className="text-[31px] leading-none font-extrabold tracking-[-.065em] tabular-nums">{values[t.id]}</strong><span className={`text-sm font-semibold ${muted}`}>{t.id === 'gym' && streak === 1 ? 'day' : t.unit}</span></p>
@@ -356,6 +357,7 @@ export default function App() {
       <footer className={`mt-5 flex flex-wrap items-center justify-between gap-3 text-sm ${muted}`}><span>Your entries are saved on this device. Export a backup before clearing app data.</span><button type="button" onClick={()=>{setPage('creator');window.scrollTo(0,0)}} className="min-h-11 text-sm font-semibold text-accent-text">JACKED · By Naveen</button></footer>
     </main>
     <div aria-live="polite" className="sr-only">{notice}</div>
+    {!log && <QuickLogMenu onPick={kind=>setLog(kind)} />}
     {log && <LogDialog initial={log} checkedIn={gymDays.has(today)} close={() => setLog(null)} save={save} />}
   </div>
 }

@@ -81,12 +81,12 @@ export function HomeNavigation({currentPage,onNavigate,appearance,onAppearanceCh
  const menuButtons=(items:Item[])=>items.map(item=><button key={item.page} type="button"
    aria-current={currentPage===item.page?'page':undefined}
    onClick={()=>go(item.page)}
-   className={'flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold transition-colors '+
+   className={'jacked-menu-item flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold transition-colors '+
      (currentPage===item.page?'bg-streak-start text-[#ffd3dc]':'text-ink hover:bg-surface')}>
    <span className="text-accent-text"><Icon name={item.icon}/></span>{item.label}
  </button>)
  return <>
-  <header className="sticky top-0 z-40 border-b border-card-line bg-elevated/95 backdrop-blur-md">
+  <header className="jacked-glass-nav sticky top-0 z-40 border-b border-card-line bg-elevated/95 backdrop-blur-md">
    <div className="mx-auto flex w-full max-w-[1480px] items-center justify-between px-4 pt-3 pb-2 sm:px-7 lg:px-10">
     <div className="flex items-center gap-2.5">
      <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-strong bg-[#26141e]">
@@ -104,7 +104,7 @@ export function HomeNavigation({currentPage,onNavigate,appearance,onAppearanceCh
     {daily.map(item=><button type="button" key={item.page}
      aria-current={currentPage===item.page?'page':undefined}
      onClick={()=>go(item.page)}
-     className={'flex min-h-[55px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-0.5 py-1 text-[10px] font-bold transition-colors sm:flex-row sm:gap-2 sm:text-sm '+
+     className={'jacked-nav-item flex min-h-[55px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-0.5 py-1 text-[10px] font-bold transition-colors sm:flex-row sm:gap-2 sm:text-sm '+
        (currentPage===item.page?'border-strong bg-streak-start text-[#ffd3dc]':'border-transparent text-secondary hover:bg-surface hover:text-ink')}>
      <Icon name={item.icon}/><span>{item.label}</span>
     </button>)}
@@ -116,7 +116,7 @@ export function HomeNavigation({currentPage,onNavigate,appearance,onAppearanceCh
    <button type="button" aria-label="Dismiss menu" onClick={()=>setOpen(false)}
      className="absolute inset-0 h-full w-full bg-black/65"/>
    <aside ref={drawerRef} role="dialog" aria-label="All JACKED sections" aria-modal={open}
-    className={'absolute inset-y-0 right-0 flex w-[min(370px,94vw)] flex-col border-l border-card-line bg-elevated text-ink shadow-2xl transition-transform duration-300 ease-out '+
+    className={'jacked-glass-drawer '+(open?'jacked-drawer-open ':'')+'absolute inset-y-0 right-0 flex w-[min(370px,94vw)] flex-col border-l border-card-line bg-elevated text-ink shadow-2xl transition-transform duration-300 ease-out '+
       (open?'translate-x-0':'translate-x-full')}>
     <div className="flex shrink-0 items-center justify-between border-b border-card-line px-5 py-4">
      <div><p className="text-lg font-extrabold">JACKED</p><p className="text-xs text-secondary">All sections</p></div>

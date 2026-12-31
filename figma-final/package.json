@@ -15,7 +15,8 @@
     "react-dom": "^19.0.0",
     "@fontsource/manrope": "^5.2.8",
     "@capacitor/core": "^8.5.3",
-    "@supabase/supabase-js": "^2.0.0"
+    "@supabase/supabase-js": "^2.0.0",
+    "@fontsource/inter": "^5.2.8"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
