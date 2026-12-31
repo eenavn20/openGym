@@ -178,3 +178,17 @@ strong,.tabular-nums {font-variant-numeric:tabular-nums;}
   animation:none!important;transition-duration:0.01ms!important;scroll-behavior:auto!important;
  }
 }
+
+/* Extend tactile depth to the existing wellness, nutrition and settings sections. */
+.jacked-v8-app :is(section,article).bg-card:not(.jacked-dark-card):not(.jacked-neu-panel) {
+  box-shadow:7px 9px 22px var(--jacked-shadow-deep),-2px -2px 10px var(--jacked-rim),inset 0 1px 0 var(--jacked-rim);
+}
+.jacked-v8-app .jacked-primary {
+  box-shadow:0 5px 16px rgba(170,25,59,.2),inset 0 1px 1px rgba(255,255,255,.18);
+}
+.jacked-v8-app .jacked-secondary {
+  box-shadow:3px 4px 9px var(--jacked-shadow-deep),-1px -1px 5px var(--jacked-rim);
+}
+.jacked-v8-app .jacked-secondary:active {
+  box-shadow:inset 2px 3px 6px var(--jacked-recess);
+}

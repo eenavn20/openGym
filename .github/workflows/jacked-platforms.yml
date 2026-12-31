@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - custom/jacked-v7-platforms
+      - custom/jacked-v8-premium-motion
     paths:
       - 'figma-final/**'
       - 'desktop/**'

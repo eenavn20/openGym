@@ -1,5 +1,5 @@
 /* Offline support for Safari and desktop-browser installations only. */
-const CACHE='jacked-v7-shell-1'
+const CACHE='jacked-v8-premium-shell-1'
 const SHELL=['./','./index.html','./grind-mode.svg','./manifest.webmanifest']
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()))
