@@ -1,0 +1,6 @@
+# Keep the preview isolated from openGym and inaccessible from other machines.
+# Docker Compose v2.24.4+ required for !override.
+services:
+  traefik:
+    ports: !override
+      - "127.0.0.1:8082:80"
