@@ -17,3 +17,7 @@ The proxy requires Bearer authentication, validates allowed Origin, limits reque
 Security note: this personal shared-code approach is **not suitable for public multi-user distribution**. If you later publish GRIND MODE, add per-user auth, strong rate limits, spending limits, abuse monitoring and secure cloud data policies. You can rotate or revoke your server secrets at any time.
 
 To verify Gemini model names and usage, check Google AI Studio and Gemini API documentation before deployment.
+
+## Optional JACKED food photo scanner
+
+The same authenticated Worker now exposes POST `/food-scan`. Deploy the updated Worker using the steps above. In JACKED → Macros → Open scanner → Private AI connection, enter the base HTTPS Worker URL and private proxy access code. Select a meal photo, optionally describe the portion/recipe, then explicitly select Analyze. Review the estimates and use the existing meal form to save. The photo is not stored by JACKED; only the compressed photo and optional details are forwarded to the configured Gemini provider, which has its own data-use policies. Free usage is limited and is not guaranteed forever. Configure a currently available image-capable model via FOOD_SCAN_MODEL if the default is unavailable; enforce provider quotas and request limits before exposing the service. Camera capture requires a device/browser that supports the HTML capture input; gallery and manual logging remain available. No provider keys in the repository or APK. The endpoint is not automatically deployed.
