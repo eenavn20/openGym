@@ -48,6 +48,21 @@ export function Workouts({data,setData}:Props){
 }
 export function Macros({data,setData,onLogCalories}:Props&{onLogCalories:(name:string,kcal:number)=>void}){
  const [name,setName]=useState('');const [calories,setCalories]=useState('');const [protein,setProtein]=useState('');const [carbs,setCarbs]=useState('');const [fat,setFat]=useState('')
+ const [mealSlot,setMealSlot]=useState('Breakfast')
+ const quickFoods=[
+  {name:'Egg',unit:'1 egg',k:78,p:6.3,c:.6,f:5.3},
+  {name:'Chicken breast (cooked)',unit:'50 g',k:83,p:15.5,c:0,f:1.8},
+  {name:'Whole milk',unit:'100 ml',k:61,p:3.2,c:4.8,f:3.3},
+  {name:'Banana',unit:'1 medium',k:105,p:1.3,c:27,f:.4},
+  {name:'Mixed nuts & dry fruits',unit:'15 g',k:90,p:2.7,c:4,f:7},
+  {name:'Plain curd',unit:'150 g',k:92,p:5.3,c:7,f:5},
+  {name:'Dry oats',unit:'20 g',k:78,p:3.4,c:13.3,f:1.4},
+ ]
+ const quickLog=(food:typeof quickFoods[number])=>{
+  const title=mealSlot+' · '+food.name+' ('+food.unit+')'
+  setData(d=>({...d,meals:[{id:makeId(),date:dayOf(),name:title,calories:food.k,protein:food.p,carbs:food.c,fat:food.f},...d.meals]}))
+  onLogCalories(title,food.k)
+ }
  const meals=data.meals.filter(m=>m.date===dayOf())
  const sum=(key:'calories'|'protein'|'carbs'|'fat')=>meals.reduce((n,m)=>n+m[key],0)
  const submit=(e:FormEvent)=>{
@@ -65,6 +80,10 @@ export function Macros({data,setData,onLogCalories}:Props&{onLogCalories:(name:s
    <Metric caption="Carbs" value={number(sum('carbs'))+' g'}/>
    <Metric caption="Fat" value={number(sum('fat'))+' g'}/>
   </div>
+  <section className={panel}><h2 className="text-xl font-extrabold">Quick food log</h2><p className="mt-1 text-sm text-secondary">Tap a food to log the portion shown. Nutrition values are estimates. For a milkshake, log its ingredients once.</p>
+   <label className={label+' mt-3'}>Meal<select className={field} value={mealSlot} onChange={e=>setMealSlot(e.target.value)}>{['Pre-workout','Post-workout','Breakfast','Lunch','Filler snacks','Evening meal','Dinner','Night milkshake','Before bed'].map(m=><option key={m}>{m}</option>)}</select></label>
+   <div className="mt-3 grid grid-cols-2 gap-2">{quickFoods.map(food=><button type="button" key={food.name} className={secondary+' min-h-16 flex-col items-start text-left'} onClick={()=>quickLog(food)}><span>{food.name}</span><span className="text-xs text-secondary">+ {food.unit} · {food.k} kcal</span></button>)}</div>
+  </section>
   <FoodScanner endpoint={data.settings.aiEndpoint} onEndpoint={value=>setData(d=>({...d,settings:{...d.settings,aiEndpoint:value}}))} onUse={v=>{setName(v.name);setCalories(String(v.calories));setProtein(String(v.protein));setCarbs(String(v.carbs));setFat(String(v.fat))}}/>
   <section className={panel}><h2 className="text-xl font-extrabold">Log calories and macros</h2><p className="mt-1 text-sm text-secondary">Meals logged here also update your main Nutrition calorie tracker.</p>
    <form onSubmit={submit} className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
