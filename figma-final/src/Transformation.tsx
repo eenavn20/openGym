@@ -1,5 +1,5 @@
 import {useState,type FormEvent} from 'react'
-import {dayOf,type Data,type TransformationPlan,type DailyReview} from './extra-data'
+import {dayOf,type TransformationPlan,type DailyReview} from './extra-data'
 import {panel,primary,secondary,field,label,type ToolProps} from './ExtraFeatures'
 
 const START='2027-01-01',MID='2027-08-31',END='2027-12-31'
@@ -17,6 +17,10 @@ function target(p:TransformationPlan,date:string){
  return d<=day(MID)?p.startKg+(p.midKg-p.startKg)*clamp((d-day(START))/(day(MID)-day(START)),0,1):p.midKg+(p.endKg-p.midKg)*clamp((d-day(MID))/(day(END)-day(MID)),0,1)
 }
 const monthEnds=Array.from({length:12},(_,i)=>new Date(Date.UTC(2027,i+1,0)).toISOString().slice(0,10))
+function manualSleep():Record<string,number>{
+ try{const value=JSON.parse(localStorage.getItem('grind-manual-sleep-v1')||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}
+ catch{return {}}
+}
 const blankReview:DailyReview={appetite:'',energy:'',digestion:'',recovery:'',note:''}
 function PlanEditor({plan,save}:{plan?:TransformationPlan;save:(p:TransformationPlan)=>void}){
  const [values,setValues]=useState([plan?.startKg?.toString()||'',plan?.midKg?.toString()||'',plan?.endKg?.toString()||''])
@@ -68,10 +72,12 @@ export function Transformation({data,setData,entries}:ToolProps){
  const checked=habits.filter(h=>h.checkins.includes(selected)).length
  const workouts=data.workouts.filter(w=>w.date===selected)
  const skills=data.skills.filter(s=>s.date===selected)
- const activeDates=new Set([...entries.map(e=>e.date),...data.meals.map(e=>e.date),...data.workouts.map(e=>e.date),...data.skills.map(e=>e.date),...habits.flatMap(h=>h.checkins),...Object.keys(reviews)])
+ const sleep=manualSleep()
+ const activeDates=new Set([...Object.keys(sleep),...entries.map(e=>e.date),...data.meals.map(e=>e.date),...data.workouts.map(e=>e.date),...data.skills.map(e=>e.date),...habits.flatMap(h=>h.checkins),...Object.keys(reviews)])
  const monthStart=selected.slice(0,7)+'-01'
  const monthEnd=monthEnds[Number(selected.slice(5,7))-1]
  const days=Array.from({length:day(monthEnd)-day(monthStart)+1},(_,i)=>dateAt(day(monthStart)+i))
+ const weekdayOffset=new Date(monthStart+'T00:00:00Z').getUTCDay()
  const maxDate=today<START?START:today>END?END:today
  const metric=(name:string,value:string)=><div className="rounded-xl border border-card-line bg-elevated p-3" key={name}><p className="text-xs text-secondary">{name}</p><p className="mt-1 text-lg font-extrabold tabular-nums">{value}</p></div>
  const show=(n:number|null,unit:string)=>n===null?'—':fmt(n)+' '+unit
@@ -88,7 +94,7 @@ export function Transformation({data,setData,entries}:ToolProps){
   </div>}
   <div className="mt-6 border-t border-card-line pt-4">
    <div className="flex flex-wrap items-end justify-between gap-3"><h3 className="text-lg font-extrabold">Daily log & review</h3><label className={label}>Review date<input className={field} type="date" min={START} max={maxDate} value={selected} onChange={e=>{if(e.target.value>=START&&e.target.value<=maxDate){setSelected(e.target.value);setSaved('')}}}/></label></div>
-   <div className="mt-3 grid grid-cols-7 gap-1">{days.map(date=><button key={date} type="button" disabled={date>today} aria-label={date+(activeDates.has(date)?', activity logged':', no activity logged')} aria-pressed={selected===date} onClick={()=>{setSelected(date);setSaved('')}} className={'min-h-11 rounded-lg border text-xs font-bold disabled:opacity-40 '+(selected===date?'border-brand-light bg-streak-start/60':'border-card-line bg-elevated')}>{Number(date.slice(-2))}<span className="block text-accent-text" aria-hidden="true">{activeDates.has(date)?'•':' '}</span></button>)}</div>
+   <div className="mt-3 grid grid-cols-7 gap-1">{["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=><span key={d} className="text-center text-xs text-secondary">{d}</span>)}{Array.from({length:weekdayOffset},(_,i)=><span key={"blank"+i} aria-hidden="true"/>)}{days.map(date=><button key={date} type="button" disabled={date>today} aria-label={date+(activeDates.has(date)?', activity logged':', no activity logged')} aria-pressed={selected===date} onClick={()=>{setSelected(date);setSaved('')}} className={'min-h-11 rounded-lg border text-xs font-bold disabled:opacity-40 '+(selected===date?'border-brand-light bg-streak-start/60':'border-card-line bg-elevated')}>{Number(date.slice(-2))}<span className="block text-accent-text" aria-hidden="true">{activeDates.has(date)?'•':' '}</span></button>)}</div>
    <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
     {metric('Weight',show(weights.get(selected)??null,'kg'))}
     {metric('Calories',show(total('diet'),'kcal'))}
@@ -97,9 +103,9 @@ export function Transformation({data,setData,entries}:ToolProps){
     {metric('Gym / workouts',logs.some(e=>e.kind==='gym')||workouts.length?'Logged':'—')}
     {metric('Habits',habits.length?checked+'/'+habits.length:'—')}
     {metric('Skills',show(skills.length?sum(skills.map(s=>s.minutes)):null,'min'))}
-    {metric('7-day weigh-ins',recent.length+'/7')}
+    {metric('Manual sleep',show(Number.isFinite(sleep[selected])?sleep[selected]:null,'h'))}
    </div>
-   <p className="mt-2 text-xs text-secondary">These values come from the original trackers. A dash means not recorded; rest days are valid. Log meals, workouts and water through the existing screens. Sleep remains in Wellness.</p>
+   <p className="mt-2 text-xs text-secondary">These values come from the original trackers. A dash means not recorded; rest days are valid. Log meals, workouts and water through the existing screens. Manual sleep is read from Wellness; live Health Connect readings remain in Wellness.</p>
    {selected<=today&&<ReviewEditor key={selected} initial={reviews[selected]||blankReview} save={r=>{setData(d=>({...d,transformation:{...d.transformation,reviews:{...d.transformation?.reviews,[selected]:r}}}));setSaved('Daily review saved on this device.')}}/>}
    {saved&&<p role="status" className="mt-3 text-sm text-secondary">{saved}</p>}
   </div>
