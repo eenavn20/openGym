@@ -1,6 +1,7 @@
 import {useState,type ChangeEvent,type Dispatch,type SetStateAction,type FormEvent} from 'react'
 import {type Data,type SetRecord,dayOf,makeId,number} from './extra-data'
 import {panel,primary,secondary,field,label,Metric} from './ExtraFeatures'
+import {FoodScanner} from './FoodScanner'
 type Props={data:Data;setData:Dispatch<SetStateAction<Data>>}
 export function Workouts({data,setData}:Props){
  const [name,setName]=useState('Strength training')
@@ -64,6 +65,7 @@ export function Macros({data,setData,onLogCalories}:Props&{onLogCalories:(name:s
    <Metric caption="Carbs" value={number(sum('carbs'))+' g'}/>
    <Metric caption="Fat" value={number(sum('fat'))+' g'}/>
   </div>
+  <FoodScanner endpoint={data.settings.aiEndpoint} onEndpoint={value=>setData(d=>({...d,settings:{...d.settings,aiEndpoint:value}}))} onUse={v=>{setName(v.name);setCalories(String(v.calories));setProtein(String(v.protein));setCarbs(String(v.carbs));setFat(String(v.fat))}}/>
   <section className={panel}><h2 className="text-xl font-extrabold">Log calories and macros</h2><p className="mt-1 text-sm text-secondary">Meals logged here also update your main Nutrition calorie tracker.</p>
    <form onSubmit={submit} className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
     <label className={label+' col-span-2 sm:col-span-4'}>Meal name<input required maxLength={80} placeholder="Chicken, rice and vegetables" className={field} value={name} onChange={e=>setName(e.target.value)}/></label>
