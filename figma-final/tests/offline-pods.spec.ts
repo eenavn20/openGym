@@ -23,7 +23,15 @@ test('free offline Pod protocol: invitation → request → owner approval → e
   weight:{kg:42,date:'2026-12-30'}}
  const payload=await createProgressCode(activeOwner,ownerMetric,flags)
  expect(payload).toMatch(/^JACKED-UPDATE-1:/)
- expect(payload).not.toContain('42')
+ const decode64=(value:string)=>Uint8Array.from(Buffer.from(value,'base64url'))
+ const envelope=JSON.parse(Buffer.from(payload.split(':')[1],'base64url').toString('utf8'))
+ expect(Object.keys(envelope).sort()).toEqual(['ct','iv','p','v'])
+ expect(envelope.iv).toBeTruthy()
+ expect(envelope.ct).toBeTruthy()
+ // Inspect synthetic plaintext after decryption rather than looking for random substrings in ciphertext.
+ const key=await crypto.subtle.importKey('raw',decode64(activeFriend.secret!),'AES-GCM',false,['decrypt'])
+ const plaintext=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:decode64(envelope.iv)},key,decode64(envelope.ct))))
+ expect(plaintext.metrics).toEqual({gym:ownerMetric.gym,habits:ownerMetric.habits})
  const friendWithUpdate=await importProgressCode(activeFriend,payload)
  expect(friendWithUpdate.friendUpdate?.metrics.gym?.sessions).toBe(3)
  expect(friendWithUpdate.friendUpdate?.metrics.habits?.done).toBe(2)
@@ -36,7 +44,9 @@ test('free offline Pod protocol: invitation → request → owner approval → e
  expect(ownerWithUpdate.friendUpdate?.metrics.weight).toBeUndefined()
  const revoke=await createRevokeCode(activeOwner)
  expect(await verifyRevokeCode(activeFriend,revoke)).toBe(true)
- await expect(importProgressCode(activeFriend,payload.replace(/.$/,'x'))).rejects.toThrow()
+ const altered=decode64(envelope.ct);altered[0]^=1
+ const tampered='JACKED-UPDATE-1:'+Buffer.from(JSON.stringify({...envelope,ct:Buffer.from(altered).toString('base64url')})).toString('base64url')
+ await expect(importProgressCode(activeFriend,tampered)).rejects.toThrow(/modified/)
 })
 
 test('free offline Pod prevents wrong-friend import',async()=>{
