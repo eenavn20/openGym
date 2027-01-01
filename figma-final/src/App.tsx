@@ -9,6 +9,7 @@ import type { ToolPage } from './ExtraFeatures'
 import {getCloudConfig} from './pods-data'
 import './intro.css'
 
+const LiveBodyFuel=lazy(()=>import('./LiveBodyFuel'))
 const ExtraFeatures=lazy(()=>import('./ExtraFeatures'))
 const WellnessOverview=lazy(()=>import('./WellnessHub').then(m=>({default:m.WellnessOverview})))
 const ScaleCard=lazy(()=>import('./WellnessHub').then(m=>({default:m.ScaleCard})))
@@ -341,12 +342,14 @@ export default function App() {
       {page === 'creator' && <Suspense fallback={<div className="p-4 text-secondary">Opening Creator…</div>}><CreatorPage onNavigate={target=>{setPage(target as Page);window.scrollTo(0,0)}} /></Suspense>}
       {activeTool && <Suspense fallback={<div role="status" className="rounded-xl border border-card-line bg-card p-6 text-sm text-secondary">Opening {activeTool.label}…</div>}><ExtraFeatures page={page as ToolPage} entries={entries} onLogCalories={(name,kcal)=>save('diet',kcal,name)} appearance={appearance} onAppearanceChange={setAppearance}/></Suspense>}
       {page === 'water' && <div className="max-w-lg">{hydrationPanel}</div>}
+      {page === 'diet' && <div className="mb-5 max-w-3xl"><Suspense fallback={<div role="status" className="p-4 text-secondary">Opening 3D nutrition…</div>}><LiveBodyFuel calories={calories} goal={goals.diet}/></Suspense></div>}
       {page === 'diet' && <section className={`${panel} max-w-3xl p-6`}>
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-extrabold tracking-tight">Today’s nutrition</h2><p className={`mt-1 text-sm ${muted}`}>{notes.diet}</p></div><p><strong className="text-4xl font-extrabold tracking-tight">{values.diet}</strong> <span className={`text-sm font-semibold ${muted}`}>kcal</span></p></div>
         <div role="progressbar" aria-label="Calories toward daily goal" aria-valuenow={caloriePercent} aria-valuetext={`${number(calories)} of ${number(goals.diet)} kcal logged`} className="mt-5 h-2 overflow-hidden rounded-full bg-surface"><div className={`h-full rounded-full transition-all duration-700 ${calorieFill}`} style={{ width: `${caloriePercent}%` }} /></div>
         <div aria-live="polite" className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm"><p className={`font-bold ${caloriesLeft === 0 ? 'text-[#a7e9c1]' : calorieNearGoal ? 'text-brand-light' : 'text-ink'}`}>{calorieNearGoal ? `Almost there — ${calorieStatus}` : calorieStatus}</p><span className={muted}>{caloriePercent}% of daily goal</span></div>
       </section>}
 
+      {page === 'diet' && <div className="mt-5 max-w-3xl"><Suspense fallback={<div className="p-4 text-secondary">Opening food log…</div>}><ExtraFeatures page="macros" entries={entries} onLogCalories={(name,kcal)=>save('diet',kcal,name)} appearance={appearance} onAppearanceChange={setAppearance}/></Suspense></div>}
       {!activeTool && page !== 'wellness' && page !== 'creator' && <section className={`${panel} mt-5 p-5 sm:p-6 ${page === 'overview' ? '' : 'max-w-3xl'}`}>
         <div className="mb-2 flex items-center justify-between gap-3"><h2 className="text-[19px] font-bold tracking-[-.025em]">{page === 'overview' ? 'Recent activity' : 'Log history'}</h2><button className={`${secondary} text-sm`} onClick={() => setLog(active?.id ?? 'weight')}><Icon name="plus" size={16} /> Add entry</button></div>
         {activity.length ? <ul className="divide-y divide-card-line">{(page === 'overview' ? activity.slice(0, 4) : activity).map(e => {
