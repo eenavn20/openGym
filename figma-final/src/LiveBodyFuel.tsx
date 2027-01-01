@@ -14,20 +14,21 @@ export default function LiveBodyFuel({calories,goal}:{calories:number;goal:numbe
  progress.current=percent/100
  useEffect(()=>{
   const el=host.current;if(!el)return
-  let disposed=false,frame=0,renderer:THREE.WebGLRenderer|undefined,observer:ResizeObserver|undefined,controls:OrbitControls|undefined
+  let disposed=false,frame=0,renderer:THREE.WebGLRenderer|undefined,observer:ResizeObserver|undefined,visibilityObserver:IntersectionObserver|undefined,controls:OrbitControls|undefined
+  let visible=true,dirty=true
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(32,1,.01,100)
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
   if(reduced){paused.current=true;setMotion(false)}
   const disposeScene=(root:THREE.Object3D)=>root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose())}})
   async function init(){
    try{
-    renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5))
+    renderer=new THREE.WebGLRenderer({alpha:true,antialias:false,powerPreference:'low-power'})
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25))
     renderer.setClearColor(0x080a0c,0)
     renderer.outputColorSpace=THREE.SRGBColorSpace
     renderer.domElement.style.cssText='width:100%;height:100%;display:block;touch-action:none'
     el!.appendChild(renderer.domElement)
-    controls=new OrbitControls(camera,renderer.domElement);controls.enablePan=false;controls.enableDamping=true
+    controls=new OrbitControls(camera,renderer.domElement);controls.enablePan=false;controls.enableDamping=true;controls.addEventListener('change',()=>{dirty=true})
     scene.add(new THREE.HemisphereLight(0xd9e8f6,0x23252e,2.3))
     const key=new THREE.DirectionalLight(0xdfeeff,3);key.position.set(-3,4,5);scene.add(key)
     const rim=new THREE.DirectionalLight(0x9dbccc,2.4);rim.position.set(4,3,-4);scene.add(rim)
@@ -56,17 +57,29 @@ export default function LiveBodyFuel({calories,goal}:{calories:number;goal:numbe
      s.fragmentShader='varying vec3 vFuelPos; uniform float uProgress; uniform float uTime; uniform vec3 uHeart; uniform float uRange;\n'+s.fragmentShader.replace('#include <opaque_fragment>','float d=length(vFuelPos-uHeart); float active=smoothstep(d-0.02,d+0.03,uProgress*uRange)*smoothstep(0.0,0.03,uProgress); active=mix(active,1.0,smoothstep(0.98,1.0,uProgress)); float wave=pow(0.5+0.5*sin(d*60.0-uTime*7.0),7.0); diffuseColor.a=mix(0.025,0.94,active); outgoingLight=mix(vec3(0.14,0.03,0.04),mix(vec3(0.76,0.03,0.06),vec3(1.0,0.45,0.38),wave),active);\n#include <opaque_fragment>')
     };apply(vessels,vm,2)
     for(const radius of [.36,.42,.49]){const ring=new THREE.Mesh(new THREE.RingGeometry(height*radius,height*radius+.003,96),new THREE.MeshBasicMaterial({color:0xa4c5cf,transparent:true,opacity:.32,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=-.012;scene.add(ring)}
-    function resize(){if(!renderer||!el)return;const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+    function resize(){if(!renderer||!el)return;const w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();dirty=true}
     observer=new ResizeObserver(resize);observer.observe(el!);resize()
-    reset.current=()=>{if(!controls)return;const vf=THREE.MathUtils.degToRad(camera.fov)/2,hf=Math.atan(Math.tan(vf)*camera.aspect);const d=Math.max(height*.56/Math.tan(vf),(bounds.max.x-bounds.min.x)*.58/Math.tan(hf));camera.position.set(0,height*.51,d);controls.target.set(0,height*.49,0);controls.minDistance=height*.75;controls.maxDistance=height*4;controls.update()}
+    if(typeof IntersectionObserver!=='undefined'){visibilityObserver=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;dirty=true},{threshold:.05});visibilityObserver.observe(el!)}
+    reset.current=()=>{if(!controls)return;const vf=THREE.MathUtils.degToRad(camera.fov)/2,hf=Math.atan(Math.tan(vf)*camera.aspect);const d=Math.max(height*.56/Math.tan(vf),(bounds.max.x-bounds.min.x)*.58/Math.tan(hf));camera.position.set(0,height*.51,d);controls.target.set(0,height*.49,0);controls.minDistance=height*.75;controls.maxDistance=height*4;controls.update();dirty=true}
     reset.current();setStatus('')
     let previous=performance.now(),elapsed=0
-    function draw(now:number){if(disposed)return;frame=requestAnimationFrame(draw);const dt=Math.min(.05,(now-previous)/1000);previous=now;if(document.hidden)return;amount.value+=(progress.current-amount.value)*Math.min(1,dt*6);if(!paused.current){elapsed+=dt;const phase=elapsed%1.07;const beat=.08*Math.exp(-Math.pow((phase-.12)/.055,2))+.045*Math.exp(-Math.pow((phase-.34)/.07,2));pivot.scale.setScalar(1+beat);hm.emissiveIntensity=.38+beat*4;clock.value=elapsed}else{pivot.scale.setScalar(1);amount.value=progress.current}controls?.update();renderer?.render(scene,camera)}
+    function draw(now:number){
+     if(disposed)return
+     frame=requestAnimationFrame(draw)
+     if(document.hidden||!visible||document.querySelector('#jacked-slideout-menu[aria-hidden="false"]')||document.querySelector('[role="dialog"][aria-modal="true"]:not(#jacked-slideout-menu aside)')){previous=now;return}
+     if(now-previous<33)return
+     const dt=Math.min(.1,(now-previous)/1000);previous=now
+     const changed=Math.abs(progress.current-amount.value)>.0005
+     if(paused.current&&!dirty&&!changed&&pivot.scale.x===1)return
+     amount.value+= (progress.current-amount.value)*Math.min(1,dt*6)
+     if(!paused.current){elapsed+=dt;const phase=elapsed%1.07;const beat=.08*Math.exp(-Math.pow((phase-.12)/.055,2))+.045*Math.exp(-Math.pow((phase-.34)/.07,2));pivot.scale.setScalar(1+beat);hm.emissiveIntensity=.38+beat*4;clock.value=elapsed}else{pivot.scale.setScalar(1);amount.value=progress.current}
+     dirty=false;controls?.update();renderer?.render(scene,camera)
+    }
     frame=requestAnimationFrame(draw)
    }catch{if(!disposed){setStatus('3D unavailable on this device. Calorie tracking still works.');renderer?.dispose();renderer?.domElement.remove()}}
   }
   void init()
-  return()=>{disposed=true;cancelAnimationFrame(frame);observer?.disconnect();controls?.dispose();disposeScene(scene);renderer?.dispose();renderer?.domElement.remove();reset.current=()=>{}}
+  return()=>{disposed=true;cancelAnimationFrame(frame);observer?.disconnect();visibilityObserver?.disconnect();controls?.dispose();disposeScene(scene);renderer?.dispose();renderer?.domElement.remove();reset.current=()=>{}}
  },[])
  return <section className="overflow-hidden rounded-2xl border border-card-line bg-[#090b0d] text-white">
   <div className="flex items-center justify-between gap-3 p-4"><div><p className="text-xs tracking-widest text-[#a5b0b8]">JACKED / NUTRITION</p><h2 className="text-xl font-extrabold">Live Body Fuel</h2></div><strong className="text-3xl tabular-nums text-[#ff6478]">{percent}%</strong></div>
