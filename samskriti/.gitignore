@@ -1,0 +1,8 @@
+.env
+.env.prod
+.env.local
+.env.*.local
+*.dump
+*.bak
+backups/
+data/
