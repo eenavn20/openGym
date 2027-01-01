@@ -32,6 +32,7 @@ async function photoData(file:File):Promise<string>{
 }
 export function FoodScanner({endpoint,onEndpoint,onUse}:{endpoint:string;onEndpoint:(s:string)=>void;onUse:(v:FoodEstimate)=>void}){
  const [open,setOpen]=useState(false)
+ const [connectionOpen,setConnectionOpen]=useState(!endpoint)
  const [photo,setPhoto]=useState('')
  const [hint,setHint]=useState('')
  const [code,setCode]=useState('')
@@ -78,7 +79,7 @@ export function FoodScanner({endpoint,onEndpoint,onUse}:{endpoint:string;onEndpo
    <div className="flex flex-wrap gap-2"><label className={primary+' cursor-pointer'}>Take meal photo<input type="file" className="sr-only" accept="image/*" capture="environment" aria-label="Take meal photo" onChange={choose} disabled={busy}/></label><label className={secondary+' cursor-pointer'}>Choose from gallery<input type="file" className="sr-only" accept="image/*" aria-label="Choose meal photo" onChange={choose} disabled={busy}/></label></div>
    {photo&&<img src={photo} alt="Meal photo preview" className="max-h-64 w-full rounded-xl bg-elevated object-contain"/>}
    <label className={label}>Portion or recipe details (optional)<input className={field} value={hint} maxLength={250} onChange={e=>setHint(e.target.value)} placeholder="e.g. 2 dosas, 1 tsp oil, bowl of sambar" disabled={busy}/></label>
-   <details open={!endpoint||undefined} className="rounded-xl border border-card-line p-3"><summary className="cursor-pointer font-bold text-sm">Private AI connection</summary><div className="mt-3 space-y-3"><label className={label}>HTTPS proxy URL<input className={field} type="url" value={endpoint} onChange={e=>onEndpoint(e.target.value)} placeholder="https://your-worker.example" disabled={busy}/></label><label className={label}>Proxy access code (not saved)<input className={field} type="password" autoComplete="off" value={code} onChange={e=>setCode(e.target.value)} disabled={busy}/></label><p className="text-xs text-secondary">Requires your own deployed AI proxy. Never enter a provider API key in the app.</p></div></details>
+   <details open={connectionOpen} onToggle={e=>setConnectionOpen(e.currentTarget.open)} className="rounded-xl border border-card-line p-3"><summary className="cursor-pointer font-bold text-sm">Private AI connection</summary><div className="mt-3 space-y-3"><label className={label}>HTTPS proxy URL<input className={field} type="url" value={endpoint} onChange={e=>onEndpoint(e.target.value)} placeholder="https://your-worker.example" disabled={busy}/></label><label className={label}>Proxy access code (not saved)<input className={field} type="password" autoComplete="off" value={code} onChange={e=>setCode(e.target.value)} disabled={busy}/></label><p className="text-xs text-secondary">Requires your own deployed AI proxy. Never enter a provider API key in the app.</p></div></details>
    <p className="text-xs text-secondary">Selecting a photo stays on your device. Analyze sends only the compressed photo and optional details to your configured proxy and its AI provider. Free AI plans may use inputs to improve their products. Photos are not saved to JACKED or backups.</p>
    <button type="button" className={primary} disabled={!photo||busy} onClick={()=>void scan()}>{busy?'Processing…':'Analyze meal photo'}</button>
    {error&&<p role="alert" className="text-sm text-accent-text">{error}</p>}
