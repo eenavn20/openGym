@@ -1,3 +1,3 @@
-# Separate review companion
+# Samskriti Review companion
 
-Run the review application from its own private checkout on the same Docker host as openGym. Keep its Compose project, password, database, video storage and HTTPS hostname separate. The companion uses host loopback port 8081 by default; openGym retains its existing port and configuration. Follow the private companion repository's Docker setup guide. Do not commit private application data, credentials, videos or source here. No changes to the openGym main branch are required.
+The open-source video review deployment is now included directly in this repository in [`samskriti/`](../samskriti/README.md). It runs from published FreeFrame containers on the same Docker machine as openGym, with separate storage, login and ports. Follow the included launcher and setup guide. Never commit private footage, credentials, backups or fitness data. No change to the openGym main branch or fitness interface is required.
