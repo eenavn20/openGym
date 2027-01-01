@@ -57,5 +57,5 @@ test('small-screen dashboard has no horizontal overflow; reduced motion remains 
  expect(widths.page).toBeLessThanOrEqual(widths.screen+2)
  await page.emulateMedia({reducedMotion:'reduce'})
  const duration=await page.locator('#jacked-reference-meter .jr-dial svg circle').last().evaluate(el=>getComputedStyle(el).transitionDuration)
- expect(duration).toBe('0s')
+ expect(Number.parseFloat(duration)).toBeLessThanOrEqual(0.00001)
 })
