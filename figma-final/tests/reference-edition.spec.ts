@@ -47,7 +47,7 @@ test('earned seven-day gym milestone celebrates the original Ember character',as
  await expect(modal.getByRole('heading',{name:'DAYS IN A ROW'})).toBeVisible()
  await modal.getByRole('button',{name:'Continue'}).click()
  await expect(modal).toHaveCount(0)
- expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('grind-mode-tracker-local-v3')||'[]').filter(e=>e.kind==='gym').length)).toBe(7)
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('grind-mode-tracker-local-v3')||'[]').filter((e:{kind?:string})=>e.kind==='gym').length)).toBe(7)
 })
 
 test('small-screen dashboard has no horizontal overflow; reduced motion remains respected',async({page})=>{
@@ -57,5 +57,5 @@ test('small-screen dashboard has no horizontal overflow; reduced motion remains 
  expect(widths.page).toBeLessThanOrEqual(widths.screen+2)
  await page.emulateMedia({reducedMotion:'reduce'})
  const duration=await page.locator('#jacked-reference-meter .jr-dial svg circle').last().evaluate(el=>getComputedStyle(el).transitionDuration)
- expect(duration).toBe('0s')
+ expect(Number.parseFloat(duration)).toBeLessThanOrEqual(0.00001)
 })

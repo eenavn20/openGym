@@ -28,6 +28,10 @@ test('check-in makes Ember happy, remains checked in after reload',async({page})
 })
 
 test('weight, meals and water entries persist',async({page})=>{
+ // This end-to-end test visits several pages twice and exercises persisted logs.
+ // Give slow CI software graphics more time; all assertions and clicks are retained.
+ test.setTimeout(60000);
+ await page.emulateMedia({reducedMotion:'reduce'});
  await openSection(page,'Weight');
  await page.getByRole('button',{name:/log weight/i}).first().click();
  await page.getByRole('dialog').getByLabel('Weight (kg)').fill('42.5');
@@ -38,13 +42,13 @@ test('weight, meals and water entries persist',async({page})=>{
  await page.getByRole('dialog').getByLabel('Meal name').fill('Breakfast');
  await page.getByRole('dialog').getByLabel('Calories (kcal)').fill('550');
  await page.getByRole('dialog').getByRole('button',{name:'Log meal'}).click();
- await expect(page.getByText('Breakfast').first()).toBeVisible();
+ await expect(page.getByRole('listitem').filter({has:page.getByText('Breakfast',{exact:true})})).toBeVisible();
  await openSection(page,'Hydration');
  await page.getByRole('button',{name:'Log 250 milliliters of water'}).click();
  await expect(page.getByText('0.25',{exact:true}).first()).toBeVisible();
  await page.reload();
  await expect(page.getByText('0.25',{exact:true}).first()).toBeVisible();
- await openSection(page,'Nutrition');await expect(page.getByText('Breakfast').first()).toBeVisible();
+ await openSection(page,'Nutrition');await expect(page.getByRole('listitem').filter({has:page.getByText('Breakfast',{exact:true})})).toBeVisible();
  await openSection(page,'Weight');await expect(page.getByText('42.5 kg').first()).toBeVisible();
 })
 

@@ -9,7 +9,10 @@ export type Habit={id:string;title:string;active:boolean;checkins:string[]}
 export type Expense={id:string;date:string;title:string;amount:number;kind:'expense'|'income'}
 export type SkillSession={id:string;date:string;skill:string;minutes:number;note?:string}
 export type Goal={id:string;title:string;category:string;targetDate?:string;percent:number;completed:boolean}
+export type TransformationPlan={startKg:number;midKg:number;endKg:number}
+export type DailyReview={appetite:string;energy:string;digestion:string;recovery:string;note:string}
 export type Data={
+ transformation?:{plan?:TransformationPlan;reviews:Record<string,DailyReview>};
  workouts:Workout[];meals:MacroMeal[];measurements:Measurements[];photos:ProgressPhoto[];
  habits:Habit[];expenses:Expense[];skills:SkillSession[];goals:Goal[];loanStart:number;loanPaid:number;
  settings:{stepGoal:number;proteinGoal:number;calorieGoal:number;savingsGoal:number;monthlyBudget:number;reminderTime:string;aiEndpoint:string}

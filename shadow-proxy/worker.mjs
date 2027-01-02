@@ -1,3 +1,4 @@
+import {foodScan} from './food-scan.mjs'
 /**
  * Optional personal Gemini backend for Shadow AI.
  * No API key is embedded in GRIND MODE; configure Worker secrets.
@@ -24,9 +25,11 @@ export default {
    'access-control-max-age':'3600','vary':'Origin'
   }})
   if(request.method!=='POST')return json({error:'POST required'},405,cors)
-  if(!env.GEMINI_API_KEY||!env.SHADOW_ACCESS_TOKEN||env.SHADOW_ACCESS_TOKEN.length<20)return json({error:'Proxy secrets not configured'},503,cors)
+  if(!env.SHADOW_ACCESS_TOKEN||env.SHADOW_ACCESS_TOKEN.length<20)return json({error:'Proxy secrets not configured'},503,cors)
   const bearer=request.headers.get('Authorization')||''
   if(!bearer.startsWith('Bearer ')||!eq(bearer.slice(7),env.SHADOW_ACCESS_TOKEN))return json({error:'Unauthorized'},401,cors)
+  if(new URL(request.url).pathname.endsWith('/food-scan'))return foodScan(request,env,json,cors)
+  if(!env.GEMINI_API_KEY)return json({error:'Gemini chat not configured'},503,cors)
   if(Number(request.headers.get('content-length')||0)>20000)return json({error:'Request too large'},413,cors)
   let content
   try{content=await request.text();if(content.length>20000)throw Error('too long')}catch{return json({error:'Request too large'},413,cors)}

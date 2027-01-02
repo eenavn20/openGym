@@ -3,6 +3,7 @@ import {type Data, loadData,saveData} from './extra-data'
 import {Workouts,Macros} from './FitnessTools'
 import {Habits} from './HabitFinance'
 import {GoalSkills} from './GoalSkills'
+import {Transformation} from './Transformation'
 import {Insights} from './InsightsShadow'
 import {FriendProgress} from './FriendProgress'
 import {Settings} from './MoreSettings'
@@ -26,7 +27,7 @@ export default function ExtraFeatures({page,entries,onLogCalories,appearance,onA
   {page==='workouts'&&<Workouts data={data} setData={setData}/>}
   {page==='macros'&&<Macros data={data} setData={setData} onLogCalories={onLogCalories}/>}
   {page==='habits'&&<Habits data={data} setData={setData}/>}
-  {page==='goals'&&<GoalSkills data={data} setData={setData}/>}
+  {page==='goals'&&<div className="space-y-5"><Transformation data={data} setData={setData} entries={entries}/><GoalSkills data={data} setData={setData}/></div>}
   {page==='insights'&&<Insights data={data} entries={entries}/>}
   {page==='friends'&&<FriendProgress data={data} entries={entries}/>}
   {page==='settings'&&<Settings data={data} setData={setData} appearance={appearance} onAppearanceChange={onAppearanceChange}/>}

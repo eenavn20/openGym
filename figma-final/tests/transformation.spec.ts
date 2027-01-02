@@ -1,0 +1,41 @@
+import {test,expect} from '@playwright/test'
+import {openSection} from './navigation'
+test('transformation reads existing logs and preserves goals and reviews',async({page})=>{
+ await page.clock.setFixedTime(new Date('2027-01-15T12:00:00Z'))
+ await page.goto('/')
+ await page.evaluate(()=>{
+  localStorage.clear()
+  localStorage.setItem('jacked-onboarding-finished-v1','1')
+  localStorage.setItem('grind-mode-tracker-local-v3',JSON.stringify([
+   {id:'test-weight',kind:'weight',date:'2027-01-15',value:61},
+   {id:'test-water',kind:'water',date:'2027-01-15',value:500}
+  ]))
+  localStorage.setItem('grind-mode-addons-v1',JSON.stringify({goals:[{id:'existing',title:'Existing goal',category:'Skills',percent:0,completed:false}]}))
+  localStorage.setItem('grind-manual-sleep-v1',JSON.stringify({'2027-01-15':8}))
+ })
+ await page.reload()
+ await openSection(page,'Goals & Skills')
+ const tracker=page.getByRole('region',{name:'2027 transformation'})
+ await expect(tracker.getByRole('heading',{name:'365-day transformation'})).toBeVisible()
+ await expect(tracker.getByText('61 kg',{exact:true})).toBeVisible()
+ await expect(tracker.getByText('0.5 L',{exact:true})).toBeVisible()
+ await expect(tracker.getByText('8 h',{exact:true})).toBeVisible()
+ await tracker.getByLabel('Starting weight (kg)').fill('60')
+ await tracker.getByLabel('August goal (kg)').fill('65')
+ await tracker.getByLabel('December goal (kg)').fill('70')
+ await tracker.getByRole('button',{name:'Save transformation plan'}).click()
+ await expect(tracker.getByRole('progressbar',{name:'Weight gain progress'})).toHaveAttribute('aria-valuenow','10')
+ await tracker.getByLabel('Appetite').selectOption('Good')
+ await tracker.getByLabel('Daily notes').fill('Test review')
+ await tracker.getByRole('button',{name:'Save daily review'}).click()
+ await expect(tracker.getByRole('status')).toHaveText('Daily review saved on this device.')
+ await page.reload()
+ await openSection(page,'Goals & Skills')
+ await expect(tracker.getByLabel('Appetite')).toHaveValue('Good')
+ await expect(tracker.getByLabel('Daily notes')).toHaveValue('Test review')
+ await expect(page.getByText('Existing goal',{exact:true})).toBeVisible()
+ await expect(tracker.getByRole('progressbar',{name:'Weight gain progress'})).toHaveAttribute('aria-valuenow','10')
+ const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('grind-mode-addons-v1')||'{}'))
+ expect(saved.transformation.plan).toEqual({startKg:60,midKg:65,endKg:70})
+ expect(saved.goals[0].id).toBe('existing')
+})
